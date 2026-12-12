@@ -9,8 +9,8 @@ class FabAction {
   final VoidCallback? onPressed;
 }
 
-class ActionFab extends StatelessWidget {
-  const ActionFab({
+class Fab extends StatelessWidget {
+  const Fab({
     super.key,
     required this.actions,
     this.expandIcon,
@@ -47,15 +47,11 @@ class ActionFab extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
-    // Single action: regular FAB
-    if (actions.length == 1) {
-      return M3EFab(
-        icon: actions.first.icon,
-        onPressed: () => _handleAction(context, actions.first),
-      );
-    }
+    assert(
+      actions.length > 1,
+      'Fab is for multiple actions; use FloatingActionButton for one.',
+    );
 
-    // Multiple actions: expandable FAB menu
     return M3EFabMenu(
       position: position,
       size: size,

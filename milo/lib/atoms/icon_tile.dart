@@ -1,6 +1,17 @@
 import 'package:milo/atoms/scrolling_text.dart';
-import 'package:milo/screens/home.dart';
 import 'package:material_ui/material_ui.dart';
+
+class CategoryItem {
+  final IconData icon;
+  final String text;
+  final String route;
+
+  const CategoryItem({
+    required this.icon,
+    required this.text,
+    required this.route,
+  });
+}
 
 class IconTile extends StatelessWidget {
   final CategoryItem item;

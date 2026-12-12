@@ -12,18 +12,6 @@ class MyHomePage extends StatefulWidget {
   State<MyHomePage> createState() => _MyHomePageState();
 }
 
-class CategoryItem {
-  final IconData icon;
-  final String text;
-  final String route;
-
-  const CategoryItem({
-    required this.icon,
-    required this.text,
-    required this.route,
-  });
-}
-
 const settingsCategory = CategoryItem(
   icon: LucideIcons.bolt,
   text: 'Settings',

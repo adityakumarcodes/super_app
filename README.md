@@ -69,32 +69,4 @@ adb install -r build/app/outputs/flutter-apk/app-release.apk
 
 ## Screenshots
 
-Below are a few UI screenshots from the Belle frontend.
-
-### Home
-
-![Home screenshot](screenshots/home.png)
-
-### Notes
-
-![Notes screenshot](screenshots/notes.png)
-
-### Chat
-
-![Chat screenshot](screenshots/chat.png)
-
-### Calendar
-
-![Chat screenshot](screenshots/calendar.png)
-
-### Shop
-
-![Shop screenshot](screenshots/shop.png)
-
-![Shop screenshot](screenshots/details.png)
-
-![Shop screenshot](screenshots/cart.png)
-
-### Social
-
-![Chat screenshot](screenshots/social.png)
+[View designs in Figma](https://www.figma.com/design/eiX1oGqpM6nwSStXc9DAKI/super_app?node-id=0-1&t=9jL8qlVwC9BJwii9-1)

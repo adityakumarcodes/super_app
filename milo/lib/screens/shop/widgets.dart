@@ -1,4 +1,4 @@
-part of '../shop.dart';
+part of 'shop.dart';
 
 class _QuantityStepper extends StatelessWidget {
   final int quantity;
@@ -44,44 +44,6 @@ class _QuantityStepper extends StatelessWidget {
             icon: const Icon(LucideIcons.plus, size: 15),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _RoundIconButton extends StatelessWidget {
-  final IconData icon;
-  final VoidCallback onTap;
-  final bool filled;
-  final String tooltip;
-
-  const _RoundIconButton({
-    required this.icon,
-    required this.onTap,
-    required this.tooltip,
-    this.filled = false,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Tooltip(
-      message: tooltip,
-      child: Material(
-        color: Colors.white.withValues(alpha: 0.96),
-        shape: const CircleBorder(),
-        child: InkWell(
-          onTap: onTap,
-          customBorder: const CircleBorder(),
-          child: SizedBox(
-            width: 35,
-            height: 35,
-            child: Icon(
-              icon,
-              size: 17,
-              color: filled ? Colors.red.shade700 : _ink,
-            ),
-          ),
-        ),
       ),
     );
   }

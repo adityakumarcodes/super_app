@@ -1,12 +1,15 @@
 import 'package:milo/atoms/constants.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:milo/features/chat/chat_cubit.dart';
-
-part 'chat_details/chat_widgets.dart';
+import 'package:milo/screens/chat/input.dart';
+import 'package:milo/screens/chat/message.dart';
+import 'package:milo/screens/chat/icon_button.dart';
+import 'package:milo/screens/chat/photo.dart';
 
 class ChatDetails extends StatefulWidget {
   const ChatDetails({super.key});
@@ -74,24 +77,31 @@ class _ChatDetailsState extends State<ChatDetails> {
       ('Report', LucideIcons.thumbsDown),
     ];
 
-    showModalBottomSheet(
-      context: context,
-      useSafeArea: true,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-      builder: (context) => Padding(
-        padding: const EdgeInsets.all(12),
-        child: GridView.count(
-          shrinkWrap: true,
-          crossAxisCount: 3,
-          mainAxisSpacing: 16,
-          children: [
-            for (final (label, icon) in attachments)
-              CircularIconButton(
-                label: label,
-                icon: icon,
-                onPress: () => Navigator.pop(context),
+    M3EBottomSheet.show<void>(
+      context,
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              GridView.count(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                crossAxisCount: 3,
+                mainAxisSpacing: 16,
+                crossAxisSpacing: 16,
+                children: [
+                  for (final (label, icon) in attachments)
+                    CircularIconButton(
+                      label: label,
+                      icon: icon,
+                      onPress: () => Navigator.pop(sheetContext),
+                    ),
+                ],
               ),
-          ],
+            ],
+          ),
         ),
       ),
     );

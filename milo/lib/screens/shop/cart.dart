@@ -1,4 +1,4 @@
-part of '../shop.dart';
+part of 'shop.dart';
 
 class CartScreen extends StatefulWidget {
   final List<ShopProduct> products;

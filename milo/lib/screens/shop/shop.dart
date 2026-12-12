@@ -1,11 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:milo/atoms/my_app_bar.dart';
 
-part 'shop/shop_data.dart';
-part 'shop/product_card.dart';
-part 'shop/product_details.dart';
-part 'shop/shop_widgets.dart';
-part 'shop/cart_screen.dart';
+part 'data.dart';
+part 'card.dart';
+part 'details.dart';
+part 'widgets.dart';
+part 'cart.dart';
 
 class ShopPage extends StatefulWidget {
   const ShopPage({super.key});
@@ -32,8 +33,7 @@ class _ShopPageState extends State<ShopPage>
         (category) => category.name == _selectedCategory,
       ),
       vsync: this,
-    );
-    _categoryController.addListener(_selectCategory);
+    )..addListener(_selectCategory);
   }
 
   void _selectCategory() {
@@ -44,6 +44,7 @@ class _ShopPageState extends State<ShopPage>
         (category == null || _selectedCategory == category.name)) {
       return;
     }
+
     setState(() {
       _showingWishlist = showingWishlist;
       if (category != null) _selectedCategory = category.name;
@@ -86,20 +87,6 @@ class _ShopPageState extends State<ShopPage>
           backgroundColor: _ink,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
-          ),
-          action: SnackBarAction(
-            label: 'UNDO',
-            textColor: _accent,
-            onPressed: () {
-              setState(() {
-                final remaining = (_cart[product.id] ?? 0) - quantity;
-                if (remaining <= 0) {
-                  _cart.remove(product.id);
-                } else {
-                  _cart[product.id] = remaining;
-                }
-              });
-            },
           ),
         ),
       );
@@ -151,8 +138,7 @@ class _ShopPageState extends State<ShopPage>
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
+    final colorScheme = Theme.of(context).colorScheme;
     final products = _showingWishlist
         ? _products
               .where(
@@ -166,16 +152,10 @@ class _ShopPageState extends State<ShopPage>
         : _filteredProducts;
 
     return Scaffold(
-      backgroundColor: colorScheme.surface,
-      appBar: AppBar(
-        title: const Text('Shop'),
-        centerTitle: true,
-        elevation: 2,
-        shape: const Border(bottom: BorderSide(color: Colors.black, width: 2)),
-      ),
+      appBar: const MyAppBar(title: 'Shop'),
       floatingActionButton: FloatingActionButton(
-        onPressed: _openCart,
         tooltip: 'Cart',
+        onPressed: _openCart,
         child: const Icon(LucideIcons.shoppingBag),
       ),
       body: SafeArea(
@@ -183,19 +163,16 @@ class _ShopPageState extends State<ShopPage>
         child: CustomScrollView(
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           slivers: [
-            // Search
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
                 child: TextField(
                   onChanged: (value) => setState(() => _searchQuery = value),
                   textInputAction: TextInputAction.search,
-                  style: theme.textTheme.bodyLarge,
                   decoration: InputDecoration(
                     hintText: 'Search products',
-                    hintStyle: theme.textTheme.bodyLarge?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                    ),
+                    hintStyle: Theme.of(context).textTheme.bodyLarge
+                        ?.copyWith(color: colorScheme.onSurfaceVariant),
                     prefixIcon: const Icon(LucideIcons.search),
                     suffixIcon: _searchQuery.isEmpty
                         ? null
@@ -226,7 +203,6 @@ class _ShopPageState extends State<ShopPage>
                 ),
               ),
             ),
-
             SliverToBoxAdapter(
               child: Material(
                 color: colorScheme.surface,
@@ -255,8 +231,7 @@ class _ShopPageState extends State<ShopPage>
                 ),
               ),
             ),
-
-            const SliverToBoxAdapter(child: SizedBox(height: 24)),
+            const SliverToBoxAdapter(child: SizedBox(height: 12)),
 
             if (products.isEmpty)
               SliverToBoxAdapter(
@@ -272,7 +247,7 @@ class _ShopPageState extends State<ShopPage>
               )
             else
               SliverPadding(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
                 sliver: SliverGrid(
                   delegate: SliverChildBuilderDelegate((context, index) {
                     final product = products[index];
@@ -285,9 +260,9 @@ class _ShopPageState extends State<ShopPage>
                   }, childCount: products.length),
                   gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 2,
-                    mainAxisSpacing: 14,
+                    mainAxisSpacing: 12,
                     crossAxisSpacing: 12,
-                    childAspectRatio: 0.62,
+                    childAspectRatio: 0.68,
                   ),
                 ),
               ),

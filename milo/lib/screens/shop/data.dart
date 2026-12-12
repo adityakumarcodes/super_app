@@ -1,8 +1,7 @@
-part of '../shop.dart';
+part of 'shop.dart';
 
 const Color _ink = Color(0xFF2F2D2D);
 const Color _muted = Color(0xFF77716C);
-const Color _accent = Color(0xFFFFB45C);
 
 class ShopProduct {
   final int id;

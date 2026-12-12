@@ -1,4 +1,4 @@
-import 'package:milo/atoms/speed_fab.dart';
+import 'package:milo/atoms/fab.dart';
 import 'package:milo/atoms/uibuilder.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
@@ -198,7 +198,7 @@ class _FolderListState extends State<FolderList> {
           );
         },
       ),
-      floatingActionButton: ActionFab(
+      floatingActionButton: Fab(
         expandIcon: const Icon(LucideIcons.plus),
         collapseIcon: const Icon(LucideIcons.x),
         actions: [
