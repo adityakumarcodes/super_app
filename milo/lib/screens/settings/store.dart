@@ -19,7 +19,7 @@ class AppStoreScreen extends StatelessWidget {
       LucideIcons.calculator,
       'A simple calculator for everyday math.',
     ),
-    ('Cally', LucideIcons.calendarRange, 'Keep track of dates and events.'),
+    ('Cally', LucideIcons.calendarDays, 'Keep track of dates and events.'),
     ('Social', LucideIcons.pyramid, 'Connecting with people and communities.'),
     ('Shop', LucideIcons.store, 'Turn your ideas into a business.'),
     ('Food', LucideIcons.utensils, 'Find food and dining experiences.'),

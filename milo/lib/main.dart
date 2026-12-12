@@ -14,20 +14,22 @@ import 'package:milo/features/home/word_cubit.dart';
 import 'package:milo/features/notes/task_cubit.dart';
 import 'package:milo/features/settings/navigation_cubit.dart';
 import 'package:milo/features/settings/theme_cubit.dart';
+import 'package:milo/atoms/constants.dart';
 import 'package:milo/core/app_config.dart';
 import 'package:milo/core/task.dart';
 import 'package:milo/screens/notes/edit.dart';
-import 'package:milo/screens/calendar/calendar.dart';
+import 'package:milo/calendar.dart';
 import 'package:milo/screens/chat/chat.dart';
+import 'package:milo/screens/chat/contacts.dart';
 import 'package:milo/screens/chat/details.dart';
-import 'package:milo/screens/error/not_found.dart';
-import 'package:milo/screens/home/home.dart';
-import 'package:milo/screens/auth/login.dart';
+import 'package:milo/not_found.dart';
+import 'package:milo/home.dart';
+import 'package:milo/login.dart';
 import 'package:milo/screens/notes/details.dart';
 import 'package:milo/screens/notes/notebook.dart';
 import 'package:milo/screens/settings/settings.dart';
 import 'package:milo/screens/shop/shop.dart';
-import 'package:milo/screens/social/social.dart';
+import 'package:milo/social.dart';
 import 'package:milo/core/preferences_service.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -143,7 +145,14 @@ GoRouter _createRouter(AuthCubit authCubit) {
       ),
       GoRoute(
         path: '/chat/details',
-        builder: (context, state) => const ChatDetails(),
+        builder: (context, state) {
+          final contact = state.extra;
+          return ChatDetails(contact: contact is ChatUsers ? contact : null);
+        },
+      ),
+      GoRoute(
+        path: '/chat/new',
+        builder: (context, state) => const ContactPickerPage(),
       ),
       GoRoute(
         path: '/calendar',

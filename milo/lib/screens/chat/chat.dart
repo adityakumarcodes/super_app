@@ -98,6 +98,7 @@ class ChatPage extends StatelessWidget {
           FabAction(
             icon: const Icon(LucideIcons.messageSquarePlus),
             label: 'New Chat',
+            onPressed: () => context.push('/chat/new'),
           ),
         ],
       ),

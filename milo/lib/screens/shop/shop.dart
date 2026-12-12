@@ -76,20 +76,6 @@ class _ShopPageState extends State<ShopPage>
         ifAbsent: () => quantity,
       );
     });
-
-    if (!mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text('${product.name} added to your bag'),
-          behavior: SnackBarBehavior.floating,
-          backgroundColor: _ink,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
-          ),
-        ),
-      );
   }
 
   void _toggleWishlist(ShopProduct product) {

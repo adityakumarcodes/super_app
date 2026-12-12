@@ -76,12 +76,14 @@ class ChatUsers {
   String messageText;
   String imageURL;
   String time;
+  String? phoneNumber;
   ChatUsers({
     required this.name,
     required this.location,
     required this.messageText,
     required this.imageURL,
     required this.time,
+    this.phoneNumber,
   });
 }
 

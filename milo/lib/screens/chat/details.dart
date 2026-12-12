@@ -12,7 +12,9 @@ import 'package:milo/screens/chat/icon_button.dart';
 import 'package:milo/screens/chat/photo.dart';
 
 class ChatDetails extends StatefulWidget {
-  const ChatDetails({super.key});
+  const ChatDetails({super.key, this.contact});
+
+  final ChatUsers? contact;
 
   @override
   State<ChatDetails> createState() => _ChatDetailsState();
@@ -21,6 +23,7 @@ class ChatDetails extends StatefulWidget {
 class _ChatDetailsState extends State<ChatDetails> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   final TextEditingController _messageController = TextEditingController();
+  final List<ChatMessage> _contactMessages = [];
   bool _canSend = false;
 
   @override
@@ -50,7 +53,10 @@ class _ChatDetailsState extends State<ChatDetails> {
     if (messageText.isEmpty) return;
 
     setState(() {
-      messages.add(
+      final conversationMessages = widget.contact == null
+          ? messages
+          : _contactMessages;
+      conversationMessages.add(
         ChatMessage(messageContent: messageText, messageType: 'sender'),
       );
       _messageController.clear();
@@ -129,7 +135,10 @@ class _ChatDetailsState extends State<ChatDetails> {
   @override
   Widget build(BuildContext context) {
     final selectedIndex = context.watch<ChatCubit>().state.selectedIndex;
-    final selectedUser = chatUsers[selectedIndex];
+    final selectedUser = widget.contact ?? chatUsers[selectedIndex];
+    final conversationMessages = widget.contact == null
+        ? messages
+        : _contactMessages;
 
     return Scaffold(
       key: _scaffoldKey,
@@ -144,24 +153,31 @@ class _ChatDetailsState extends State<ChatDetails> {
               clipBehavior: Clip.none,
               children: [
                 Semantics(
-                  button: true,
-                  label: 'View ${selectedUser.name} profile photo',
-                  child: GestureDetector(
-                    onTap: () => _showProfilePhoto(selectedUser),
-                    child: Hero(
-                      tag: 'chat-profile-${selectedUser.imageURL}',
-                      child: ClipOval(
-                        child: Image.asset(
-                          selectedUser.imageURL,
-                          width: 40,
-                          height: 40,
-                          fit: BoxFit.cover,
+                  button: selectedUser.imageURL.isNotEmpty,
+                  label: selectedUser.imageURL.isNotEmpty
+                      ? 'View ${selectedUser.name} profile photo'
+                      : selectedUser.name,
+                  child: selectedUser.imageURL.isEmpty
+                      ? CircleAvatar(
+                          radius: 20,
+                          child: Text(_initials(selectedUser.name)),
+                        )
+                      : GestureDetector(
+                          onTap: () => _showProfilePhoto(selectedUser),
+                          child: Hero(
+                            tag: 'chat-profile-${selectedUser.imageURL}',
+                            child: ClipOval(
+                              child: Image.asset(
+                                selectedUser.imageURL,
+                                width: 40,
+                                height: 40,
+                                fit: BoxFit.cover,
+                              ),
+                            ),
+                          ),
                         ),
-                      ),
-                    ),
-                  ),
                 ),
-                if (selectedIndex % 3 == 0)
+                if (widget.contact == null && selectedIndex % 3 == 0)
                   Positioned(
                     right: -2,
                     bottom: -2,
@@ -189,6 +205,11 @@ class _ChatDetailsState extends State<ChatDetails> {
                     selectedUser.name,
                     style: GoogleFonts.poppins(fontSize: 18),
                   ),
+                  if (selectedUser.phoneNumber case final phoneNumber?)
+                    Text(
+                      phoneNumber,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
                 ],
               ),
             ),
@@ -210,31 +231,41 @@ class _ChatDetailsState extends State<ChatDetails> {
       body: Column(
         children: [
           Expanded(
-            child: ListView.builder(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-              itemCount: messages.length,
-              itemBuilder: (context, index) {
-                final message = messages[index];
-                final isSender = message.messageType == 'sender';
-                return Padding(
-                  padding: EdgeInsets.only(
-                    left: isSender ? 60 : 0,
-                    right: isSender ? 0 : 60,
-                    bottom: 12,
-                  ),
-                  child: Align(
-                    alignment: isSender
-                        ? Alignment.centerRight
-                        : Alignment.centerLeft,
-                    child: ChatMessageBubble(
-                      message: message.messageContent,
-                      isSender: isSender,
-                      time: DateFormat.Hm().format(DateTime.now()),
+            child: conversationMessages.isEmpty && widget.contact != null
+                ? Center(
+                    child: Text(
+                      'Start a conversation with ${selectedUser.name}',
+                      textAlign: TextAlign.center,
                     ),
+                  )
+                : ListView.builder(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 16,
+                    ),
+                    itemCount: conversationMessages.length,
+                    itemBuilder: (context, index) {
+                      final message = conversationMessages[index];
+                      final isSender = message.messageType == 'sender';
+                      return Padding(
+                        padding: EdgeInsets.only(
+                          left: isSender ? 60 : 0,
+                          right: isSender ? 0 : 60,
+                          bottom: 12,
+                        ),
+                        child: Align(
+                          alignment: isSender
+                              ? Alignment.centerRight
+                              : Alignment.centerLeft,
+                          child: ChatMessageBubble(
+                            message: message.messageContent,
+                            isSender: isSender,
+                            time: DateFormat.Hm().format(DateTime.now()),
+                          ),
+                        ),
+                      );
+                    },
                   ),
-                );
-              },
-            ),
           ),
           ChatInputBar(
             controller: _messageController,
@@ -246,5 +277,12 @@ class _ChatDetailsState extends State<ChatDetails> {
         ],
       ),
     );
+  }
+
+  String _initials(String name) {
+    final trimmedName = name.trim();
+    return trimmedName.isEmpty
+        ? '?'
+        : String.fromCharCode(trimmedName.runes.first).toUpperCase();
   }
 }

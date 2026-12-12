@@ -34,7 +34,7 @@ const List<ShopProduct> _products = [
     id: 1,
     name: 'Organic Heirloom Tomatoes',
     price: 120,
-    image: 'https://res.cloudinary.com/sivadass/image/upload/v1493620046/dummy-products/tomato.jpg',
+    image: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQF98Mn7lZ4k6tiAKFtFgwSwIbE8EmNWRzz3GBoSgoKzg&s=10',
     category: 'Grocery',
     weight: '500g',
     description: 'Juicy heirloom tomatoes with vibrant colors and rich flavor. Perfect for salads, pasta sauces, and everyday cooking.',
@@ -43,7 +43,7 @@ const List<ShopProduct> _products = [
     id: 2,
     name: 'Fresh Cauliflower',
     price: 60,
-    image: 'https://res.cloudinary.com/sivadass/image/upload/v1493620046/dummy-products/cauliflower.jpg',
+    image: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRhfsCEXWyMGbToNeedikewZCwoihZcU3MTnI8kcUALUg&s=10',
     category: 'Grocery',
     weight: '1 piece',
     description:
@@ -53,7 +53,7 @@ const List<ShopProduct> _products = [
     id: 3,
     name: 'Green Beans',
     price: 80,
-    image: 'https://res.cloudinary.com/sivadass/image/upload/v1493620046/dummy-products/beans.jpg',
+    image: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRKKFQcAImjpnJtwZ41tMoTF_m3XuqoXUuez1lty82aJg&s=10',
     category: 'Grocery',
     weight: '500g',
     description: 'Crisp green beans selected for freshness and flavor.',
@@ -84,6 +84,4 @@ const List<_ShopCategory> _categories = [
   _ShopCategory('Fashion', LucideIcons.shirt),
   _ShopCategory('Baby', LucideIcons.baby),
   _ShopCategory('Brands', LucideIcons.tags),
-  _ShopCategory('Food', LucideIcons.utensils),
-  _ShopCategory('Travel', LucideIcons.plane),
 ];

@@ -31,26 +31,10 @@ class _ProductCard extends StatelessWidget {
                   ColoredBox(
                     color: colorScheme.surfaceContainerLow,
                     child: Padding(
-                      padding: const EdgeInsets.all(12),
+                      padding: const EdgeInsets.only(bottom: 12),
                       child: _ProductImage(
                         url: product.image,
                         fit: BoxFit.contain,
-                      ),
-                    ),
-                  ),
-                  Positioned(
-                    top: 4,
-                    right: 4,
-                    child: IconButton.filledTonal(
-                      tooltip: isWishlisted
-                          ? 'Remove from wishlist'
-                          : 'Add to wishlist',
-                      onPressed: onWishlistTap,
-                      icon: Icon(
-                        LucideIcons.heart,
-                        color: isWishlisted
-                            ? colorScheme.error
-                            : colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ),
