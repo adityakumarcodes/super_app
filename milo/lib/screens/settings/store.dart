@@ -1,6 +1,6 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:milo/atoms/fab.dart';
 import 'package:milo/screens/settings/details.dart';
 import 'package:milo/screens/settings/logo_shape.dart';
 
@@ -14,34 +14,21 @@ class AppStoreScreen extends StatelessWidget {
       LucideIcons.messageCircleMore,
       'Keep your team in the conversation.',
     ),
-    (
-      'Calcal',
-      LucideIcons.calculator,
-      'A simple calculator for everyday math.',
-    ),
-    ('Cally', LucideIcons.calendarDays, 'Keep track of dates and events.'),
+    ('Cal', LucideIcons.infinity, 'A simple calculator for everyday math.'),
     ('Social', LucideIcons.pyramid, 'Connecting with people and communities.'),
     ('Shop', LucideIcons.store, 'Turn your ideas into a business.'),
-    ('Food', LucideIcons.utensils, 'Find food and dining experiences.'),
-    ('Travel', LucideIcons.helicopter, 'Discover places and plan your trips.'),
+    // ('Food', LucideIcons.utensils, 'Find food and dining experiences.'),
+    // ('Travel', LucideIcons.helicopter, 'Discover places and plan your trips.'),
   ];
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('App Store')),
-      floatingActionButton: M3EShapeContainer.square(
-        width: 64,
-        height: 64,
-        color: Theme.of(context).colorScheme.primary,
-        child: IconButton(
-          tooltip: 'Search',
-          icon: Icon(
-            LucideIcons.search,
-            color: Theme.of(context).colorScheme.onPrimary,
-          ),
-          onPressed: () {},
-        ),
+      floatingActionButton: Fab(
+        tooltip: 'Search',
+        icon: LucideIcons.search,
+        onPressed: () {},
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),

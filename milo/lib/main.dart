@@ -2,6 +2,7 @@
 
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_better_auth/flutter_better_auth.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
@@ -36,6 +37,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await FlutterBetterAuth.initialize(url: AppConfig.authBaseUrl);
+  if (!kIsWeb) {
+    FlutterBetterAuth.dioClient.options.headers['origin'] = Uri.parse(
+      AppConfig.apiBaseUrl,
+    ).origin;
+  }
 
   final preferences = await PreferencesService.load();
   final authCubit = AuthCubit(FlutterBetterAuth.client);

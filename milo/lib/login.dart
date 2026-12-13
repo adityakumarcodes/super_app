@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:milo/otp.dart';
 import 'package:milo/features/auth/auth_cubit.dart';
 
 class AuthLoadingScreen extends StatelessWidget {
@@ -43,14 +46,29 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
-  final _otpController = TextEditingController();
+  final _otpControllers = List.generate(
+    OtpScreen.length,
+    (_) => TextEditingController(),
+  );
+  final _otpFocusNodes = List.generate(OtpScreen.length, (_) => FocusNode());
 
   bool _otpSent = false;
+  Timer? _resendTimer;
+  int _resendSecondsRemaining = 0;
+
+  String get _otp =>
+      _otpControllers.map((controller) => controller.text).join();
 
   @override
   void dispose() {
+    _resendTimer?.cancel();
     _emailController.dispose();
-    _otpController.dispose();
+    for (final controller in _otpControllers) {
+      controller.dispose();
+    }
+    for (final focusNode in _otpFocusNodes) {
+      focusNode.dispose();
+    }
     super.dispose();
   }
 
@@ -59,13 +77,12 @@ class _LoginScreenState extends State<LoginScreen> {
     final auth = context.watch<AuthCubit>().state;
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final canResend = _resendSecondsRemaining == 0;
+    final resendCountdown =
+        '${(_resendSecondsRemaining ~/ 60).toString().padLeft(2, '0')}:'
+        '${(_resendSecondsRemaining % 60).toString().padLeft(2, '0')}';
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Milo'),
-        centerTitle: true,
-        backgroundColor: colors.surface,
-      ),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -78,22 +95,17 @@ class _LoginScreenState extends State<LoginScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Icon(Icons.lock_outline, size: 36, color: colors.primary),
-                      const SizedBox(height: 24),
-
                       Text(
                         _otpSent ? 'Check your email' : 'Welcome to Milo',
                         textAlign: TextAlign.center,
-                        style: theme.textTheme.headlineMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
+                        style: theme.textTheme.headlineSmall,
                       ),
                       const SizedBox(height: 8),
 
                       Text(
                         _otpSent
-                            ? 'Enter the code sent to ${_emailController.text.trim()}.'
-                            : 'Sign in or create an account with your email.',
+                            ? _emailController.text.trim()
+                            : 'Sign in or create new account.',
                         textAlign: TextAlign.center,
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: colors.onSurfaceVariant,
@@ -127,21 +139,25 @@ class _LoginScreenState extends State<LoginScreen> {
                                     color: colors.onPrimary,
                                   ),
                                 )
-                              : Text(
-                                  _otpSent ? 'Verify and sign in' : 'Get OTP',
-                                ),
+                              : Text(_otpSent ? 'Continue' : 'Send code'),
                         ),
                       ),
 
                       if (_otpSent) ...[
                         const SizedBox(height: 12),
                         TextButton(
-                          onPressed: auth.isLoading ? null : _resendOtp,
-                          child: const Text('Resend code'),
+                          onPressed: auth.isLoading || !canResend
+                              ? null
+                              : _resendOtp,
+                          child: Text(
+                            canResend
+                                ? 'Send a new code'
+                                : 'Send a new code in $resendCountdown',
+                          ),
                         ),
                         TextButton(
                           onPressed: auth.isLoading ? null : _useDifferentEmail,
-                          child: const Text('Use another email'),
+                          child: const Text('Change email'),
                         ),
                       ],
                     ],
@@ -163,16 +179,15 @@ class _LoginScreenState extends State<LoginScreen> {
       autofillHints: const [AutofillHints.email],
       autocorrect: false,
       decoration: const InputDecoration(
-        labelText: 'Email address',
-        hintText: 'you@example.com',
-        prefixIcon: Icon(Icons.email_outlined),
-        border: OutlineInputBorder(),
+        labelText: 'Email',
+        hintText: 'name@example.com',
+        border: UnderlineInputBorder(),
       ),
       validator: (value) {
         final email = value?.trim() ?? '';
 
         if (email.isEmpty) {
-          return 'Enter your email address.';
+          return 'Enter your email.';
         }
 
         if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
@@ -186,32 +201,23 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Widget _buildOtpField() {
-    return TextFormField(
-      controller: _otpController,
-      keyboardType: TextInputType.number,
-      textInputAction: TextInputAction.done,
-      autofillHints: const [AutofillHints.oneTimeCode],
-      textAlign: TextAlign.center,
-      style: const TextStyle(fontSize: 22, letterSpacing: 8),
-      inputFormatters: [
-        FilteringTextInputFormatter.digitsOnly,
-        LengthLimitingTextInputFormatter(6),
-      ],
-      decoration: const InputDecoration(
-        labelText: 'Verification code',
-        border: OutlineInputBorder(),
-        counterText: '',
+    return FormField<String>(
+      validator: (_) =>
+          _otp.length == OtpScreen.length ? null : 'Enter the 6-digit code.',
+      builder: (field) => OtpScreen(
+        controllers: _otpControllers,
+        focusNodes: _otpFocusNodes,
+        errorText: field.errorText,
+        onChanged: (code) => field.didChange(code),
+        onSubmitted: _submit,
       ),
-      maxLength: 6,
-      validator: (value) {
-        if (!RegExp(r'^\d{6}$').hasMatch(value ?? '')) {
-          return 'Enter the six-digit code.';
-        }
-
-        return null;
-      },
-      onFieldSubmitted: (_) => _submit(),
     );
+  }
+
+  void _clearOtp() {
+    for (final controller in _otpControllers) {
+      controller.clear();
+    }
   }
 
   Future<void> _submit() async {
@@ -226,12 +232,13 @@ class _LoginScreenState extends State<LoginScreen> {
       if (!mounted || !sent) return;
 
       setState(() => _otpSent = true);
+      _startResendTimer();
       return;
     }
 
     final signedIn = await auth.verifyOtp(
       email: _emailController.text.trim(),
-      otp: _otpController.text.trim(),
+      otp: _otp,
     );
 
     if (signedIn) {
@@ -242,22 +249,48 @@ class _LoginScreenState extends State<LoginScreen> {
   Future<void> _resendOtp() async {
     final auth = context.read<AuthCubit>();
 
-    if (auth.state.isLoading) return;
+    if (auth.state.isLoading || _resendSecondsRemaining > 0) return;
 
     final sent = await auth.sendOtp(_emailController.text.trim());
 
     if (!mounted || !sent) return;
 
-    _otpController.clear();
+    _clearOtp();
+    _startResendTimer();
 
-    ScaffoldMessenger.of(context)
-        .showSnackBar(const SnackBar(content: Text('A new code was sent.')));
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text('A new code is on its way.')));
   }
 
   void _useDifferentEmail() {
+    _resendTimer?.cancel();
     context.read<AuthCubit>().clearError();
-    _otpController.clear();
+    _clearOtp();
 
-    setState(() => _otpSent = false);
+    setState(() {
+      _otpSent = false;
+      _resendSecondsRemaining = 0;
+    });
+  }
+
+  void _startResendTimer() {
+    _resendTimer?.cancel();
+    setState(() => _resendSecondsRemaining = 60);
+    _resendTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
+
+      setState(() {
+        if (_resendSecondsRemaining <= 1) {
+          _resendSecondsRemaining = 0;
+          timer.cancel();
+        } else {
+          _resendSecondsRemaining--;
+        }
+      });
+    });
   }
 }

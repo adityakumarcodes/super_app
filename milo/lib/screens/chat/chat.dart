@@ -6,7 +6,7 @@ import 'package:milo/atoms/my_app_bar.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:milo/atoms/fab.dart';
+import 'package:milo/atoms/super_fab.dart';
 import 'package:milo/features/chat/chat_cubit.dart';
 
 class ChatPage extends StatelessWidget {
@@ -81,7 +81,7 @@ class ChatPage extends StatelessWidget {
           );
         },
       ),
-      floatingActionButton: Fab(
+      floatingActionButton: SuperFab(
         expandIcon: const Icon(LucideIcons.messagesCircle),
         collapseIcon: const Icon(LucideIcons.x),
         actions: [

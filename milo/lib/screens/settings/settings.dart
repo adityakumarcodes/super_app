@@ -79,17 +79,23 @@ class SettingsPage extends StatelessWidget {
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(20),
                   ),
-                  tileColor: Theme.of(context)
-                      .colorScheme
-                      .surfaceContainerHighest
-                      .withValues(alpha: 0.2),
-                  leading: auth.isLoading
-                      ? const SizedBox.square(
-                          dimension: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Icon(Icons.logout),
-                  title: Text(auth.isLoading ? 'Signing Out...' : 'Sign Out'),
+                  tileColor: Theme.of(context).colorScheme.primaryContainer,
+                  title: Center(
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (auth.isLoading)
+                          const SizedBox.square(
+                            dimension: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        else
+                          const Icon(Icons.logout),
+                        const SizedBox(width: 8),
+                        Text(auth.isLoading ? 'Signing Out...' : 'Sign Out'),
+                      ],
+                    ),
+                  ),
                   onTap: auth.isLoading
                       ? null
                       : () async {

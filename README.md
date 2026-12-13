@@ -1,3 +1,10 @@
+## Contents
+
+- [Architecture](#architecture)
+- [Roadmap](#roadmap)
+- [Run the project](#run-the-project)
+- [Screenshots](#screenshots)
+
 ## Architecture
 
 - **Aloha** (NestJS backend)
@@ -27,7 +34,7 @@
   - Built with Flutter.
   - Communicates with Aloha through its API.
 
-## TODO
+## Roadmap
 
 - ✅Darkmode
 - ✅Why authenticated user can see the login register routes

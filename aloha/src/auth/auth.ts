@@ -5,6 +5,14 @@ import { emailOTP } from 'better-auth/plugins';
 import { EmailService } from '../email/email.service';
 
 export function createAuth(prisma: PrismaClient, emailService: EmailService) {
+  const apiOrigin = process.env.BETTER_AUTH_URL
+    ? new URL(process.env.BETTER_AUTH_URL).origin
+    : undefined;
+  const trustedOrigins = [
+    process.env.FRONTEND_URL,
+    apiOrigin,
+  ].filter((origin): origin is string => Boolean(origin));
+
   const options: BetterAuthOptions = {
     database: prismaAdapter(prisma, {
       provider: 'postgresql',
@@ -33,7 +41,7 @@ export function createAuth(prisma: PrismaClient, emailService: EmailService) {
         httpOnly: true,
       },
     },
-    trustedOrigins: [process.env.FRONTEND_URL!],
+    trustedOrigins,
   };
 
   return betterAuth(options);

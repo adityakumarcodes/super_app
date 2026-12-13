@@ -1,5 +1,5 @@
 import 'package:milo/atoms/scrolling_text.dart';
-import 'package:milo/atoms/fab.dart';
+import 'package:milo/atoms/super_fab.dart';
 import 'package:milo/atoms/icon_tile.dart';
 import 'package:milo/atoms/new_folder_dialog.dart';
 import 'package:milo/core/task.dart';
@@ -135,7 +135,7 @@ class _NotebookPageState extends State<NotebookPage> {
           );
         },
       ),
-      floatingActionButton: Fab(
+      floatingActionButton: SuperFab(
         expandIcon: const Icon(LucideIcons.plus),
         collapseIcon: const Icon(LucideIcons.x),
         actions: [
