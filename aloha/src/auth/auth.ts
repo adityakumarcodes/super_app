@@ -5,6 +5,13 @@ import { emailOTP } from 'better-auth/plugins';
 import { EmailService } from '../email/email.service';
 
 export function createAuth(prisma: PrismaClient, emailService: EmailService) {
+  const rejectEmailAlias = (email: string) => {
+    const separator = email.indexOf('@');
+    if (separator >= 0 && email.slice(0, separator).includes('+')) {
+      throw new Error('Please use a valid email address, not an alias.');
+    }
+  };
+
   const apiOrigin = process.env.BETTER_AUTH_URL
     ? new URL(process.env.BETTER_AUTH_URL).origin
     : undefined;
@@ -25,6 +32,7 @@ export function createAuth(prisma: PrismaClient, emailService: EmailService) {
     plugins: [
       emailOTP({
         async sendVerificationOTP({ email, otp }) {
+          rejectEmailAlias(email);
           await emailService.sendOtp(email, otp);
         },
       }),

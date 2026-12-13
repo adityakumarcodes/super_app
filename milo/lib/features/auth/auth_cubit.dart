@@ -81,6 +81,10 @@ class AuthCubit extends Cubit<AuthState> {
   }
 
   Future<bool> sendOtp(String email) => _runRequest(() async {
+    if (_hasEmailAlias(email)) {
+      return 'Please use a valid email address, not an alias.';
+    }
+
     final result = await _client.emailOtp.sendVerification(
       email: email.trim(),
       type: 'sign-in',
@@ -91,6 +95,16 @@ class AuthCubit extends Cubit<AuthState> {
   });
 
   Future<bool> verifyOtp({required String email, required String otp}) async {
+    if (_hasEmailAlias(email)) {
+      emit(
+        state.copyWith(
+          isLoading: false,
+          error: 'Please use a valid email address, not an alias.',
+        ),
+      );
+      return false;
+    }
+
     User? signedInUser;
     final succeeded = await _runRequest(() async {
       final result = await _client.emailOtp.signIn(
@@ -104,6 +118,13 @@ class AuthCubit extends Cubit<AuthState> {
     });
     if (succeeded) emit(AuthState(user: signedInUser, isRestoring: false));
     return succeeded;
+  }
+
+  bool _hasEmailAlias(String email) {
+    final trimmed = email.trim();
+    final separator = trimmed.indexOf('@');
+    if (separator < 0) return false;
+    return trimmed.substring(0, separator).contains('+');
   }
 
   Future<bool> signOut() async {

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:milo/atoms/profile_image.dart';
 
 class ProfilePhotoViewer extends StatelessWidget {
   final String imageURL;
@@ -26,11 +27,11 @@ class ProfilePhotoViewer extends StatelessWidget {
         child: Center(
           child: Hero(
             tag: heroTag,
-            child: Image.asset(
-              imageURL,
+            child: ProfileImage(
+              url: imageURL,
+              width: MediaQuery.sizeOf(context).width,
+              height: MediaQuery.sizeOf(context).height,
               fit: BoxFit.contain,
-              errorBuilder: (context, error, stackTrace) =>
-                  const Icon(Icons.person, size: 120, color: Colors.white),
             ),
           ),
         ),

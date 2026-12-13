@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:milo/atoms/constants.dart';
+import 'package:milo/atoms/profile_image.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:milo/atoms/my_app_bar.dart';
 import 'package:go_router/go_router.dart';
@@ -43,11 +44,12 @@ class ChatPage extends StatelessWidget {
                         label: 'Preview ${chatUsers[index].name} profile photo',
                         child: Hero(
                           tag: 'chat-profile-${chatUsers[index].imageURL}',
-                          child: CircleAvatar(
-                            backgroundImage: AssetImage(
-                              chatUsers[index].imageURL,
+                          child: ClipOval(
+                            child: ProfileImage(
+                              url: chatUsers[index].imageURL,
+                              width: 60,
+                              height: 60,
                             ),
-                            maxRadius: 30,
                           ),
                         ),
                       ),
@@ -152,23 +154,11 @@ class _ChatProfilePhotoViewer extends StatelessWidget {
                   tag: heroTag,
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(8),
-                    child: Image.asset(
-                      user.imageURL,
+                    child: ProfileImage(
+                      url: user.imageURL,
                       width: imageSize,
                       height: imageSize,
                       fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) => SizedBox(
-                        width: imageSize,
-                        height: imageSize,
-                        child: const ColoredBox(
-                          color: Colors.white,
-                          child: Icon(
-                            Icons.person,
-                            size: 120,
-                            color: Colors.black54,
-                          ),
-                        ),
-                      ),
                     ),
                   ),
                 ),

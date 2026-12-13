@@ -1,4 +1,5 @@
 import 'package:milo/atoms/constants.dart';
+import 'package:milo/atoms/profile_image.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -113,7 +114,7 @@ class _ChatDetailsState extends State<ChatDetails> {
     );
   }
 
-  void _showProfilePhoto(ChatUsers user) {
+  void _showProfilePhoto(ChatUsers user, String? imageUrl) {
     final heroTag = 'chat-profile-${user.imageURL}';
     Navigator.of(context).push(
       PageRouteBuilder<void>(
@@ -122,7 +123,7 @@ class _ChatDetailsState extends State<ChatDetails> {
         transitionDuration: const Duration(milliseconds: 300),
         pageBuilder: (context, animation, secondaryAnimation) =>
             ProfilePhotoViewer(
-              imageURL: user.imageURL,
+              imageURL: imageUrl ?? '',
               name: user.name,
               heroTag: heroTag,
             ),
@@ -136,6 +137,9 @@ class _ChatDetailsState extends State<ChatDetails> {
   Widget build(BuildContext context) {
     final selectedIndex = context.watch<ChatCubit>().state.selectedIndex;
     final selectedUser = widget.contact ?? chatUsers[selectedIndex];
+    final profileImageUrl = selectedUser.imageURL.isEmpty
+        ? null
+        : selectedUser.imageURL;
     final conversationMessages = widget.contact == null
         ? messages
         : _contactMessages;
@@ -153,25 +157,25 @@ class _ChatDetailsState extends State<ChatDetails> {
               clipBehavior: Clip.none,
               children: [
                 Semantics(
-                  button: selectedUser.imageURL.isNotEmpty,
-                  label: selectedUser.imageURL.isNotEmpty
+                  button: profileImageUrl != null,
+                  label: profileImageUrl != null
                       ? 'View ${selectedUser.name} profile photo'
                       : selectedUser.name,
-                  child: selectedUser.imageURL.isEmpty
+                  child: profileImageUrl == null
                       ? CircleAvatar(
                           radius: 20,
                           child: Text(_initials(selectedUser.name)),
                         )
                       : GestureDetector(
-                          onTap: () => _showProfilePhoto(selectedUser),
+                          onTap: () =>
+                              _showProfilePhoto(selectedUser, profileImageUrl),
                           child: Hero(
                             tag: 'chat-profile-${selectedUser.imageURL}',
                             child: ClipOval(
-                              child: Image.asset(
-                                selectedUser.imageURL,
+                              child: ProfileImage(
+                                url: profileImageUrl,
                                 width: 40,
                                 height: 40,
-                                fit: BoxFit.cover,
                               ),
                             ),
                           ),

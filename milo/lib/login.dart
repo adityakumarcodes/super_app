@@ -194,6 +194,11 @@ class _LoginScreenState extends State<LoginScreen> {
           return 'Enter a valid email address.';
         }
 
+        final localPart = email.split('@').first;
+        if (localPart.contains('+')) {
+          return 'Please use a valid email, not an alias.';
+        }
+
         return null;
       },
       onFieldSubmitted: (_) => _submit(),

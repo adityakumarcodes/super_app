@@ -41,13 +41,13 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(product.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+        // title: Text(product.name, maxLines: 1, overflow: TextOverflow.ellipsis),
         actions: [
           IconButton(
             tooltip: _isWishlisted ? 'Remove from wishlist' : 'Add to wishlist',
             onPressed: _toggleWishlist,
             icon: Icon(
-              LucideIcons.heart,
+              Icons.favorite,
               color: _isWishlisted
                   ? colorScheme.error
                   : colorScheme.onSurfaceVariant,

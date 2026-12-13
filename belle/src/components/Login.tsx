@@ -11,10 +11,24 @@ const Login = () => {
 
   const navigate = useNavigate();
 
+  const getEmailAliasError = (value: string) =>
+    value
+      .trim()
+      .split("@")[0]
+      .includes("+")
+      ? "Please use a valid email address, not an alias."
+      : "";
+
   const handleSendOtp = async (event: React.FormEvent) => {
     event.preventDefault();
 
     setError("");
+    const aliasError = getEmailAliasError(email);
+    if (aliasError) {
+      setError(aliasError);
+      return;
+    }
+
     setLoading(true);
 
     const { error } = await authClient.emailOtp.sendVerificationOtp({
@@ -36,6 +50,12 @@ const Login = () => {
     event.preventDefault();
 
     setError("");
+    const aliasError = getEmailAliasError(email);
+    if (aliasError) {
+      setError(aliasError);
+      return;
+    }
+
     setLoading(true);
 
     const { error } = await authClient.signIn.emailOtp({

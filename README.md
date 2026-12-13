@@ -64,8 +64,12 @@ pnpm web
 Start mobile:
 
 ```bash
-adb connect <ip> && dart format lib && flutter run --dart-define=API_BASE_URL=http://192.168.1.11:3000/api
+adb connect <ip> && dart format lib && flutter run \
+  --dart-define=API_BASE_URL=http://192.168.1.11:3000/api
 ```
+
+Chat profile photos load directly from the public Supabase Storage `superapp`
+bucket's `profiles` folder (`userImage1.png` through `userImage8.png`).
 
 Optional: Build a production APK and install it with one command
 
