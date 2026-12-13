@@ -8,7 +8,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:shimmer/shimmer.dart';
 
 class NotebookPage extends StatefulWidget {
   const NotebookPage({super.key});
@@ -53,31 +52,6 @@ class _NotebookPageState extends State<NotebookPage> {
           final isLoading = taskState.isLoading;
           final error = taskState.error;
 
-          // Once notes are shown, refreshing keeps them on screen.
-          if (isLoading && tasks.isEmpty) {
-            return const _NotesSkeleton();
-          }
-
-          if (error != null && tasks.isEmpty) {
-            return Center(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(error, textAlign: TextAlign.center),
-                    const SizedBox(height: 12),
-                    OutlinedButton.icon(
-                      onPressed: () => context.read<TaskCubit>().refreshTasks(),
-                      icon: const Icon(LucideIcons.refreshCw),
-                      label: const Text('Try again'),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          }
-
           return RefreshIndicator(
             onRefresh: _refresh,
             child: CustomScrollView(
@@ -88,12 +62,22 @@ class _NotebookPageState extends State<NotebookPage> {
                   SliverToBoxAdapter(
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                      child: Text(
-                        error,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.error,
-                        ),
+                      child: Column(
+                        children: [
+                          Text(
+                            error,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: Theme.of(context).colorScheme.error,
+                            ),
+                          ),
+                          if (tasks.isEmpty)
+                            TextButton(
+                              onPressed: () =>
+                                  context.read<TaskCubit>().refreshTasks(),
+                              child: const Text('Try again'),
+                            ),
+                        ],
                       ),
                     ),
                   ),
@@ -155,7 +139,16 @@ class _NotebookPageState extends State<NotebookPage> {
                       }).toList(),
                     ),
                   ),
-                if (tasks.isEmpty)
+                if (isLoading && tasks.isEmpty)
+                  const SliverToBoxAdapter(
+                    child: Padding(
+                      padding: EdgeInsets.all(24),
+                      child: Center(
+                        child: CircularProgressIndicator.adaptive(),
+                      ),
+                    ),
+                  )
+                else if (tasks.isEmpty && error == null)
                   const SliverToBoxAdapter(
                     child: Center(
                       child: Padding(
@@ -164,7 +157,7 @@ class _NotebookPageState extends State<NotebookPage> {
                       ),
                     ),
                   )
-                else
+                else if (tasks.isNotEmpty)
                   SliverList(
                     delegate: SliverChildBuilderDelegate(
                       (context, index) => _buildTaskItem(context, tasks[index]),
@@ -303,41 +296,6 @@ class _NotebookPageState extends State<NotebookPage> {
   void _showMessage(Object error) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(error.toString().replaceFirst('Exception: ', ''))),
-    );
-  }
-}
-
-/// Placeholder tiles shown while the first list of notes loads.
-class _NotesSkeleton extends StatelessWidget {
-  const _NotesSkeleton();
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return Semantics(
-      label: 'Loading notes',
-      child: Shimmer.fromColors(
-        baseColor: colorScheme.surfaceContainerHighest,
-        highlightColor: colorScheme.surfaceContainerLow,
-        child: ListView.builder(
-          physics: const NeverScrollableScrollPhysics(),
-          padding: const EdgeInsets.symmetric(vertical: 12),
-          itemCount: 6,
-          itemBuilder: (_, _) => const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-            child: SizedBox(
-              height: 68,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.all(Radius.circular(20)),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
     );
   }
 }
