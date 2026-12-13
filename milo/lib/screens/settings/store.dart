@@ -8,24 +8,15 @@ class AppStoreScreen extends StatelessWidget {
   const AppStoreScreen({super.key});
 
   static const _apps = <(String, IconData, String)>[
-    ('Notes', LucideIcons.bookOpen, 'One place for notes and ideas.'),
-    (
-      'Chat',
-      LucideIcons.messageCircleMore,
-      'Keep your team in the conversation.',
-    ),
-    (
-      'Ady',
-      LucideIcons.astroid,
-      'An AI assistant for ideas, answers & everyday tasks.',
-    ),
-    ('Cal', LucideIcons.infinity, 'A simple calculator for everyday math.'),
-    ('Social', LucideIcons.pyramid, 'Connecting with people and communities.'),
-    ('Shop', LucideIcons.store, 'Turn your ideas into a business.'),
-    // ('Food', LucideIcons.utensils, 'Find food and dining experiences.'),
-    // ('Travel', LucideIcons.helicopter, 'Discover places and plan your trips.'),
+    ('Notes', LucideIcons.bookOpen, 'Capture your thoughts and ideas.'),
+    ('Chat', LucideIcons.messageCircleMore, 'Stay connected with your team.'),
+    ('Adi', LucideIcons.astroid, 'Your AI companion for everything.'),
+    ('Cal', LucideIcons.infinity, 'Quick calculations, made simple.'),
+    ('Social', LucideIcons.pyramid, 'Connect, share, and discover.'),
+    ('Shop', LucideIcons.store, 'Bring your business online.'),
+    // ('Food', LucideIcons.utensils, 'Discover food worth sharing.'),
+    // ('Travel', LucideIcons.helicopter, 'Explore places for adventures.'),
   ];
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(

@@ -8,5 +8,6 @@ import { StorageModule } from '../storage/storage.module';
   imports: [PrismaModule, StorageModule],
   providers: [NotesService],
   controllers: [NotesController],
+  exports: [NotesService],
 })
 export class NotesModule {}

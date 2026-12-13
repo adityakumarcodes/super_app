@@ -9,6 +9,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_better_auth/flutter_better_auth.dart';
+import 'package:milo/screens/notes/live_transcription_page.dart';
 import 'package:shimmer/shimmer.dart';
 
 class NotebookPage extends StatefulWidget {
@@ -183,7 +185,19 @@ class _NotebookPageState extends State<NotebookPage> {
         expandIcon: const Icon(LucideIcons.plus),
         collapseIcon: const Icon(LucideIcons.x),
         actions: [
-          FabAction(icon: const Icon(LucideIcons.mic), label: 'Record'),
+          FabAction(
+            icon: const Icon(LucideIcons.mic),
+            label: 'Record',
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) =>
+                      LiveTranscriptionPage(dio: FlutterBetterAuth.dioClient),
+                ),
+              );
+            },
+          ),
           FabAction(icon: const Icon(LucideIcons.upload), label: 'Upload'),
           FabAction(
             icon: const Icon(LucideIcons.folderPlus),
@@ -245,7 +259,7 @@ class _NotebookPageState extends State<NotebookPage> {
       case 'pptx':
         return LucideIcons.presentation;
       default:
-        return LucideIcons.file;
+        return LucideIcons.asterisk;
     }
   }
 
