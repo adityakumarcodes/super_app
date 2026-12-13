@@ -11,6 +11,10 @@
   - NestJS with Prisma ORM.
   - Better Auth for authentication, integrated with NestJS using `@thallesp/nestjs-better-auth`.
   - Supabase PostgreSQL for database storage.
+  - Notes remain in `notes_page` and `notes_block`; user-owned folders are
+    stored in `notes_folder` and referenced by an optional `folderId`.
+  - Deleted notes and blocks are retained with `status = 'D'`; active rows
+    use `status = 'A'`.
   - Supabase Storage for file and image storage.
   - Environment variables managed through `@nestjs/config`.
     - DATABASE_URL=?

@@ -2,7 +2,13 @@ import { BadRequestException } from '@nestjs/common';
 import type { Prisma } from '../generated/prisma/client';
 import { contentToBlocks } from './notes.format';
 
-const noteFields = ['title', 'imageUrl', 'blocks', 'content'] as const;
+const noteFields = [
+  'title',
+  'imageUrl',
+  'blocks',
+  'content',
+  'folderId',
+] as const;
 
 export type NoteBlockInput = {
   blockKey?: string | null;
@@ -13,6 +19,7 @@ export type NoteBlockInput = {
 export type NoteInput = {
   title?: string | null;
   imageUrl?: string | null;
+  folderId?: number | null;
   blocks?: NoteBlockInput[];
 };
 
@@ -89,6 +96,14 @@ function parseNoteInput(body: unknown, requireChange: boolean): NoteInput {
   if (input.content !== undefined && typeof input.content !== 'string') {
     throw new BadRequestException('content must be a string.');
   }
+  const folderId = input.folderId;
+  if (
+    folderId !== undefined &&
+    folderId !== null &&
+    (typeof folderId !== 'number' || !Number.isInteger(folderId))
+  ) {
+    throw new BadRequestException('folderId must be an integer or null.');
+  }
 
   let blocks: NoteBlockInput[] | undefined;
   if ('blocks' in input) {
@@ -100,8 +115,21 @@ function parseNoteInput(body: unknown, requireChange: boolean): NoteInput {
   return {
     title: nullableString(input.title, 'title'),
     imageUrl: nullableString(input.imageUrl, 'imageUrl'),
+    folderId,
     blocks,
   };
+}
+
+export function parseCreateFolderInput(body: unknown): { name: string } {
+  const input = asObject(body);
+  const name = input?.name;
+  if (typeof name !== 'string' || !name.trim() || name.trim().length > 60) {
+    throw new BadRequestException(
+      'Folder name must be between 1 and 60 characters.',
+    );
+  }
+
+  return { name: name.trim() };
 }
 
 export function parseCreateNoteInput(body: unknown): NoteInput {

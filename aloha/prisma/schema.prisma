@@ -13,16 +13,17 @@ datasource db {
 }
 
 model User {
-  id            String      @id @default(cuid())
-  email         String      @unique
+  id            String        @id @default(cuid())
+  email         String        @unique
   name          String?
-  createdAt     DateTime    @default(now())
-  updatedAt     DateTime    @updatedAt
-  emailVerified Boolean     @default(false)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  emailVerified Boolean       @default(false)
   image         String?
   sessions      Session[]
   accounts      Account[]
   notesPages    NotesPage[]
+  notesFolders  NotesFolder[]
 
   @@map("user")
 }
@@ -84,17 +85,35 @@ model WordOfTheDay {
 }
 
 model NotesPage {
-  id            Int          @id @default(autoincrement())
-  userId        String
-  user          User         @relation(fields: [userId], references: [id], onDelete: Cascade)
-  title         String?
-  imageUrl      String?
-  createdAt     DateTime     @default(now())
-  updatedAt     DateTime?     @updatedAt
-  blocks        NotesBlock[]
+  id        Int          @id @default(autoincrement())
+  userId    String
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  folderId  Int?
+  folder    NotesFolder? @relation(fields: [folderId], references: [id], onDelete: SetNull)
+  title     String?
+  imageUrl  String?
+  status    String       @default("A") @db.Char(1)
+  createdAt DateTime     @default(now())
+  updatedAt DateTime?    @updatedAt
+  blocks    NotesBlock[]
 
   @@index([userId])
+  @@index([folderId])
+  @@index([userId, status])
   @@map("notes_page")
+}
+
+model NotesFolder {
+  id        Int         @id @default(autoincrement())
+  userId    String
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  createdAt DateTime    @default(now())
+  notes     NotesPage[]
+
+  @@unique([userId, name])
+  @@index([userId])
+  @@map("notes_folder")
 }
 
 model NotesBlock {
@@ -109,11 +128,13 @@ model NotesBlock {
   order         Int          @default(0)
   data          Json
   text          String?
+  status        String       @default("A") @db.Char(1)
   createdAt     DateTime     @default(now())
-  updatedAt     DateTime?     @updatedAt
+  updatedAt     DateTime?    @updatedAt
 
   @@unique([noteId, blockKey])
   @@index([noteId])
   @@index([noteId, parentBlockId])
+  @@index([noteId, status])
   @@map("notes_block")
 }

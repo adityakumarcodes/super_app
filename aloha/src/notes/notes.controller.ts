@@ -16,7 +16,11 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import { NotesService } from './notes.service';
 import { StorageService } from '../storage/storage.service';
 import { Session, type UserSession } from '@thallesp/nestjs-better-auth';
-import { parseCreateNoteInput, parseUpdateNoteInput } from './notes.dto';
+import {
+  parseCreateFolderInput,
+  parseCreateNoteInput,
+  parseUpdateNoteInput,
+} from './notes.dto';
 
 /**
  * Notes API shared by web and mobile. Bodies may be JSON or multipart (with an
@@ -33,6 +37,26 @@ export class NotesController {
   @Get()
   getPages(@Session() session: UserSession) {
     return this.notesService.findAllPages(session.user.id);
+  }
+
+  @Get('folders')
+  getFolders(@Session() session: UserSession) {
+    return this.notesService.findAllFolders(session.user.id);
+  }
+
+  @Post('folders')
+  createFolder(@Body() body: unknown, @Session() session: UserSession) {
+    const { name } = parseCreateFolderInput(body);
+    return this.notesService.createFolder(session.user.id, name);
+  }
+
+  @Delete('folders/:id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  deleteFolder(
+    @Param('id', ParseIntPipe) id: number,
+    @Session() session: UserSession,
+  ) {
+    return this.notesService.deleteFolder(id, session.user.id);
   }
 
   @Post()

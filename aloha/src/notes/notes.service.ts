@@ -1,5 +1,9 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
-import type { Prisma } from '../generated/prisma/client';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import type { NoteInput, NoteBlockInput } from './notes.dto';
 import { blocksToContent } from './notes.format';
@@ -8,6 +12,8 @@ import { StorageService } from '../storage/storage.service';
 type StoredBlock = { type: string; data: Prisma.JsonValue };
 
 const isHttpUrl = (value: string) => /^https?:\/\//i.test(value);
+const activeStatus = 'A';
+const deletedStatus = 'D';
 
 /** Returns the `file` object of a block's data (image blocks), if any. */
 function imageFile(data: unknown): Record<string, unknown> | undefined {
@@ -30,6 +36,7 @@ export class NotesService {
   private readonly pageWithBlocks = {
     include: {
       blocks: {
+        where: { status: activeStatus },
         orderBy: { order: 'asc' },
       },
     },
@@ -91,13 +98,14 @@ export class NotesService {
 
   async findAllPages(userId: string) {
     const pages = await this.prisma.notesPage.findMany({
-      where: { userId },
+      where: { userId, status: activeStatus },
       orderBy: { updatedAt: 'desc' },
       select: {
         id: true,
         userId: true,
         title: true,
         imageUrl: true,
+        folderId: true,
         createdAt: true,
         updatedAt: true,
       },
@@ -106,9 +114,43 @@ export class NotesService {
     return Promise.all(pages.map((page) => this.present(page, userId)));
   }
 
+  async findAllFolders(userId: string) {
+    return this.prisma.notesFolder.findMany({
+      where: { userId },
+      orderBy: { name: 'asc' },
+      select: { id: true, name: true, createdAt: true },
+    });
+  }
+
+  async createFolder(userId: string, name: string) {
+    try {
+      return await this.prisma.notesFolder.create({
+        data: { userId, name },
+        select: { id: true, name: true, createdAt: true },
+      });
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2002'
+      ) {
+        throw new ConflictException('A folder with this name already exists.');
+      }
+      throw error;
+    }
+  }
+
+  async deleteFolder(id: number, userId: string) {
+    const result = await this.prisma.notesFolder.deleteMany({
+      where: { id, userId },
+    });
+    if (result.count === 0) {
+      throw new NotFoundException('Folder not found.');
+    }
+  }
+
   async findPageWithBlocks(id: number, userId: string) {
     const page = await this.prisma.notesPage.findFirst({
-      where: { id, userId },
+      where: { id, userId, status: activeStatus },
       ...this.pageWithBlocks,
     });
 
@@ -140,10 +182,14 @@ export class NotesService {
 
   async createPage(userId: string, input: NoteInput) {
     const blocks = this.sanitizeBlocks(input.blocks);
+    if (input.folderId != null) {
+      await this.assertFolderOwner(input.folderId, userId);
+    }
 
     const page = await this.prisma.notesPage.create({
       data: {
         userId,
+        folderId: input.folderId,
         title: input.title,
         imageUrl: input.imageUrl,
         blocks: blocks ? { create: blocks } : undefined,
@@ -160,7 +206,7 @@ export class NotesService {
 
     const page = await this.prisma.$transaction(async (tx) => {
       const existing = await tx.notesPage.findFirst({
-        where: { id, userId },
+        where: { id, userId, status: activeStatus },
         select: { id: true },
       });
 
@@ -168,9 +214,20 @@ export class NotesService {
         throw new NotFoundException('Note not found.');
       }
 
+      if (input.folderId != null) {
+        const folder = await tx.notesFolder.findFirst({
+          where: { id: input.folderId, userId },
+          select: { id: true },
+        });
+        if (!folder) {
+          throw new NotFoundException('Folder not found.');
+        }
+      }
+
       return tx.notesPage.update({
         where: { id: existing.id },
         data: {
+          folderId: input.folderId,
           title: input.title,
           imageUrl: input.imageUrl,
           blocks:
@@ -188,31 +245,36 @@ export class NotesService {
     return this.presentWithBlocks(page, userId);
   }
 
-  /** Deletes the page, then best-effort removes its cover and block images from storage. */
-  async deletePage(id: number, userId: string) {
-    const page = await this.prisma.notesPage.findFirst({
-      where: { id, userId },
-      include: { blocks: true },
+  private async assertFolderOwner(folderId: number, userId: string) {
+    const folder = await this.prisma.notesFolder.findFirst({
+      where: { id: folderId, userId },
+      select: { id: true },
     });
-
-    if (!page) {
-      throw new NotFoundException('Note not found.');
+    if (!folder) {
+      throw new NotFoundException('Folder not found.');
     }
+  }
 
-    const paths = [
-      page.imageUrl,
-      ...page.blocks.map((block) => imageFile(block.data)?.path),
-    ].filter(
-      (path): path is string =>
-        typeof path === 'string' && !!path && !isHttpUrl(path),
-    );
+  /** Marks the page and its active blocks as deleted without removing their files. */
+  async deletePage(id: number, userId: string) {
+    await this.prisma.$transaction(async (tx) => {
+      const page = await tx.notesPage.findFirst({
+        where: { id, userId, status: activeStatus },
+        select: { id: true },
+      });
 
-    await this.prisma.notesPage.deleteMany({ where: { id, userId } });
+      if (!page) {
+        throw new NotFoundException('Note not found.');
+      }
 
-    await Promise.all(
-      paths.map((path) =>
-        this.storageService.delete(path, userId).catch(() => undefined),
-      ),
-    );
+      await tx.notesBlock.updateMany({
+        where: { noteId: id, status: activeStatus },
+        data: { status: deletedStatus },
+      });
+      await tx.notesPage.update({
+        where: { id: page.id },
+        data: { status: deletedStatus },
+      });
+    });
   }
 }
