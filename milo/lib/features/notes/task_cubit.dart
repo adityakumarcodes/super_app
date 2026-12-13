@@ -10,19 +10,36 @@ class _CachedTask {
 }
 
 class TaskState {
-  const TaskState({this.tasks = const [], this.isLoading = false, this.error});
+  const TaskState({
+    this.tasks = const [],
+    this.folders = const [],
+    this.isLoading = false,
+    this.isLoadingFolders = false,
+    this.error,
+    this.folderError,
+  });
   final List<Task> tasks;
+  final List<NotesFolder> folders;
   final bool isLoading;
+  final bool isLoadingFolders;
   final String? error;
+  final String? folderError;
   TaskState copyWith({
     List<Task>? tasks,
+    List<NotesFolder>? folders,
     bool? isLoading,
+    bool? isLoadingFolders,
     String? error,
+    String? folderError,
     bool clearError = false,
+    bool clearFolderError = false,
   }) => TaskState(
     tasks: tasks ?? this.tasks,
+    folders: folders ?? this.folders,
     isLoading: isLoading ?? this.isLoading,
+    isLoadingFolders: isLoadingFolders ?? this.isLoadingFolders,
     error: clearError ? null : error ?? this.error,
+    folderError: clearFolderError ? null : folderError ?? this.folderError,
   );
 }
 
@@ -34,7 +51,9 @@ class TaskCubit extends Cubit<TaskState> {
   static const _detailCacheDuration = Duration(minutes: 5);
   final Map<int, _CachedTask> _details = {};
   bool _hasLoaded = false;
+  bool _hasLoadedFolders = false;
   int _requestGeneration = 0;
+  int _folderRequestGeneration = 0;
 
   Future<void> fetchTasks({bool forceRefresh = false}) async {
     if (_hasLoaded && !forceRefresh) return;
@@ -44,7 +63,7 @@ class TaskCubit extends Cubit<TaskState> {
       final tasks = await _taskService.fetchTasks();
       if (requestGeneration != _requestGeneration) return;
       _hasLoaded = true;
-      emit(TaskState(tasks: tasks));
+      emit(state.copyWith(tasks: tasks, isLoading: false, clearError: true));
     } catch (error) {
       if (requestGeneration == _requestGeneration) {
         emit(
@@ -58,6 +77,60 @@ class TaskCubit extends Cubit<TaskState> {
   }
 
   Future<void> refreshTasks() => fetchTasks(forceRefresh: true);
+
+  Future<void> fetchFolders({bool forceRefresh = false}) async {
+    if (_hasLoadedFolders && !forceRefresh) return;
+    final requestGeneration = ++_folderRequestGeneration;
+    emit(state.copyWith(isLoadingFolders: true, clearFolderError: true));
+    try {
+      final folders = [...await _taskService.fetchFolders()]
+        ..sort((a, b) => a.id.compareTo(b.id));
+      if (requestGeneration != _folderRequestGeneration) return;
+      _hasLoadedFolders = true;
+      emit(state.copyWith(folders: folders, isLoadingFolders: false));
+    } catch (error) {
+      if (requestGeneration == _folderRequestGeneration) {
+        emit(
+          state.copyWith(
+            isLoadingFolders: false,
+            folderError: error.toString().replaceFirst('Exception: ', ''),
+          ),
+        );
+      }
+    }
+  }
+
+  Future<NotesFolder> createFolder(String name, {int? parentId}) async {
+    final folder = await _taskService.createFolder(name, parentId: parentId);
+    final folders = [...state.folders, folder]
+      ..sort((a, b) => a.id.compareTo(b.id));
+    _hasLoadedFolders = true;
+    emit(state.copyWith(folders: folders, clearFolderError: true));
+    return folder;
+  }
+
+  Future<NotesFolder> renameFolder(int id, String name) async {
+    final folder = await _taskService.renameFolder(id, name);
+    final folders = [
+      for (final item in state.folders)
+        if (item.id != id) item,
+      folder,
+    ]..sort((a, b) => a.id.compareTo(b.id));
+    _hasLoadedFolders = true;
+    emit(state.copyWith(folders: folders, clearFolderError: true));
+    return folder;
+  }
+
+  Future<void> moveTaskToFolder(int id, int? folderId) async {
+    final task = await _taskService.moveTaskToFolder(id, folderId);
+    _details[id] = _CachedTask(task, DateTime.now().add(_detailCacheDuration));
+    emit(
+      state.copyWith(
+        tasks: [task, ...state.tasks.where((item) => item.id != id)],
+      ),
+    );
+  }
+
   Future<Task> fetchTask(int id, {bool forceRefresh = false}) async {
     final cached = _details[id];
     if (!forceRefresh && cached != null && cached.isFresh) return cached.task;
@@ -75,8 +148,13 @@ class TaskCubit extends Cubit<TaskState> {
   Future<Task> createTask({
     required String title,
     required String content,
+    int? folderId,
   }) async {
-    final task = await _taskService.createTask(title: title, content: content);
+    final task = await _taskService.createTask(
+      title: title,
+      content: content,
+      folderId: folderId,
+    );
     emit(state.copyWith(tasks: [task, ...state.tasks]));
     return task;
   }
@@ -107,8 +185,10 @@ class TaskCubit extends Cubit<TaskState> {
 
   void clear() {
     _requestGeneration++;
+    _folderRequestGeneration++;
     _details.clear();
     _hasLoaded = false;
+    _hasLoadedFolders = false;
     emit(const TaskState());
   }
 }

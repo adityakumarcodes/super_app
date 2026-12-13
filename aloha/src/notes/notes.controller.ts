@@ -46,8 +46,18 @@ export class NotesController {
 
   @Post('folders')
   createFolder(@Body() body: unknown, @Session() session: UserSession) {
+    const { name, parentId } = parseCreateFolderInput(body);
+    return this.notesService.createFolder(session.user.id, name, parentId);
+  }
+
+  @Patch('folders/:id')
+  renameFolder(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() body: unknown,
+    @Session() session: UserSession,
+  ) {
     const { name } = parseCreateFolderInput(body);
-    return this.notesService.createFolder(session.user.id, name);
+    return this.notesService.renameFolder(id, session.user.id, name);
   }
 
   @Delete('folders/:id')

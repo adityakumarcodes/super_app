@@ -1,226 +1,269 @@
-import 'package:milo/atoms/super_fab.dart';
-import 'package:milo/atoms/uibuilder.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:milo/atoms/new_folder_dialog.dart';
+import 'package:milo/atoms/super_fab.dart';
+import 'package:milo/core/task.dart';
+import 'package:milo/features/notes/task_cubit.dart';
 
 class FolderList extends StatefulWidget {
-  final String folderName;
+  final int folderId;
 
-  const FolderList({super.key, required this.folderName});
+  const FolderList({super.key, required this.folderId});
 
   @override
   State<FolderList> createState() => _FolderListState();
 }
 
 class _FolderListState extends State<FolderList> {
-  late final Future<List<Map<String, dynamic>>> _tasksFuture = fetchTasks();
-
-  // Mock data until folders exist in the backend.
-  Future<List<Map<String, dynamic>>> fetchTasks() async {
-    await Future.delayed(const Duration(milliseconds: 500));
-
-    return [
-      {
-        'id': 1,
-        'title': 'Sample Task 1',
-        'category': widget.folderName.toLowerCase(),
-        'status_flag': 'active',
-      },
-      {
-        'id': 2,
-        'title': 'Sample Task 2',
-        'category': widget.folderName.toLowerCase(),
-        'status_flag': 'active',
-      },
-    ];
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<TaskCubit>()
+        ..fetchTasks()
+        ..fetchFolders();
+    });
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          widget.folderName.replaceAll('-', ' '),
-          style: const TextStyle(fontSize: 20),
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-        ),
-        centerTitle: true,
-        elevation: 2,
-        shape: Border(bottom: BorderSide(color: Colors.black, width: 2)),
-      ),
-      body: FutureBuilder<List<Map<String, dynamic>>>(
-        future: _tasksFuture,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator.adaptive());
+    return BlocBuilder<TaskCubit, TaskState>(
+      builder: (context, state) {
+        NotesFolder? folder;
+        for (final item in state.folders) {
+          if (item.id == widget.folderId) {
+            folder = item;
+            break;
           }
+        }
+        final currentFolder = folder;
 
-          if (snapshot.hasError) {
-            return Center(child: Text('Error: ${snapshot.error}'));
-          }
-
-          final data = snapshot.data ?? [];
-
-          if (data.isEmpty) {
-            return const Center(
-              child: Text('Empty Folder', style: TextStyle(fontSize: 20)),
-            );
-          }
-
-          return ListView.builder(
-            itemCount: data.length,
-            itemBuilder: (context, index) {
-              return Padding(
-                padding: const EdgeInsets.symmetric(
-                  vertical: 5,
-                  horizontal: 10,
+        return Scaffold(
+          appBar: AppBar(
+            title: Text(
+              currentFolder?.name ?? 'Folder',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            centerTitle: true,
+            elevation: 2,
+            shape: Border(bottom: BorderSide(color: Colors.black, width: 2)),
+          ),
+          body: _buildBody(state, currentFolder),
+          floatingActionButton: SuperFab(
+            expandIcon: const Icon(LucideIcons.plus),
+            collapseIcon: const Icon(LucideIcons.x),
+            actions: [
+              FabAction(icon: const Icon(LucideIcons.mic), label: 'Record'),
+              FabAction(icon: const Icon(LucideIcons.upload), label: 'Upload'),
+              FabAction(
+                icon: const Icon(LucideIcons.folderPlus),
+                label: 'New Folder',
+                onPressed: _createFolder,
+              ),
+              FabAction(
+                icon: const Icon(LucideIcons.filePlus),
+                label: 'New Note',
+                onPressed: () => context.push(
+                  '/notebook/addTask?folderId=${widget.folderId}',
                 ),
-                child: ListTile(
-                  title: Text(
-                    data[index]['title'],
-                    style: const TextStyle(fontSize: 18),
-                  ),
-                  leading: const Icon(LucideIcons.asterisk),
-                  shape: RoundedRectangleBorder(
-                    side: BorderSide(width: 2),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  contentPadding: const EdgeInsets.symmetric(
-                    vertical: 5,
-                    horizontal: 15,
-                  ),
-                  onTap: () {
-                    showModalBottomSheet(
-                      clipBehavior: Clip.hardEdge,
-                      isScrollControlled: true,
-                      context: context,
-                      builder: (context) {
-                        return DraggableScrollableSheet(
-                          initialChildSize: 0.5,
-                          minChildSize: 0.2,
-                          maxChildSize: 1,
-                          expand: false,
-                          builder: (_, controller) => SingleChildScrollView(
-                            controller: controller,
-                            child: Padding(
-                              padding: const EdgeInsets.all(12),
-                              child: Column(
-                                children: [
-                                  const Icon(
-                                    LucideIcons.chevronUp,
-                                    color: Colors.grey,
-                                    size: 30,
-                                  ),
-                                  Text(
-                                    data[index]['title'] ?? '',
-                                    style: GoogleFonts.bodoniModa(fontSize: 45),
-                                    overflow: TextOverflow.visible,
-                                    textAlign: TextAlign.center,
-                                  ),
-                                  Text(_formatDate(data[index]['createdOn'])),
-                                  const SizedBox(height: 15),
-                                  UIBuilder(json: data[index]['content']),
-                                  const SizedBox(height: 40),
-                                  Wrap(
-                                    alignment: WrapAlignment.center,
-                                    spacing: 10,
-                                    runSpacing: 10,
-                                    children: [
-                                      FilledButton.icon(
-                                        onPressed: () {},
-                                        label: Text('Edit'),
-                                        icon: Icon(LucideIcons.pen),
-                                      ),
-                                      FilledButton.icon(
-                                        onPressed: () => Navigator.pop(context),
-                                        label: Text('Close'),
-                                        icon: Icon(LucideIcons.x),
-                                      ),
-                                      FilledButton.icon(
-                                        onPressed: () {
-                                          showDialog(
-                                            context: context,
-                                            builder: (BuildContext context) {
-                                              return AlertDialog(
-                                                title: Text('Confirm Delete'),
-                                                content: Text(
-                                                  'Are you sure you want to delete this item?',
-                                                ),
-                                                actions: [
-                                                  TextButton(
-                                                    onPressed: () {
-                                                      Navigator.of(
-                                                        context,
-                                                      ).pop(); // Close dialog
-                                                    },
-                                                    child: Text('Cancel'),
-                                                  ),
-                                                  FilledButton(
-                                                    onPressed: () {
-                                                      // Perform delete logic here
-                                                      Navigator.of(
-                                                        context,
-                                                      ).pop(); // Close dialog
-                                                    },
-                                                    child: Text('Delete'),
-                                                  ),
-                                                ],
-                                              );
-                                            },
-                                          );
-                                        },
-                                        label: Text('Delete'),
-                                        icon: Icon(LucideIcons.trash2),
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        );
-                      },
-                      shape: const RoundedRectangleBorder(
-                        borderRadius: BorderRadius.only(
-                          topLeft: Radius.circular(50),
-                          topRight: Radius.circular(50),
-                        ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildBody(TaskState state, NotesFolder? folder) {
+    if (state.isLoadingFolders && folder == null) {
+      return const Center(child: CircularProgressIndicator.adaptive());
+    }
+
+    if (state.folderError != null && folder == null) {
+      return _ErrorMessage(
+        message: state.folderError!,
+        onRetry: () =>
+            context.read<TaskCubit>().fetchFolders(forceRefresh: true),
+      );
+    }
+
+    if (folder == null) {
+      return const Center(child: Text('Folder not found.'));
+    }
+
+    final childFolders = state.folders
+        .where((item) => item.parentId == widget.folderId)
+        .toList(growable: false);
+    final tasks = state.tasks
+        .where((task) => task.folderId == widget.folderId)
+        .toList(growable: false);
+    if (state.isLoading && tasks.isEmpty && childFolders.isEmpty) {
+      return const Center(child: CircularProgressIndicator.adaptive());
+    }
+    if (state.error != null && tasks.isEmpty && childFolders.isEmpty) {
+      return _ErrorMessage(
+        message: state.error!,
+        onRetry: () => context.read<TaskCubit>().refreshTasks(),
+      );
+    }
+
+    return RefreshIndicator(
+      onRefresh: _refresh,
+      child: CustomScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        slivers: [
+          if (childFolders.isNotEmpty)
+            SliverPadding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              sliver: SliverList(
+                delegate: SliverChildBuilderDelegate((context, index) {
+                  final childFolder = childFolders[index];
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 5,
+                    ),
+                    child: ListTile(
+                      title: Text(
+                        childFolder.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 18),
                       ),
-                    );
-                  },
+                      leading: const Icon(LucideIcons.folder),
+                      shape: RoundedRectangleBorder(
+                        side: BorderSide(
+                          color: Theme.of(context).colorScheme.onSurface,
+                          width: 2,
+                        ),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(
+                        vertical: 5,
+                        horizontal: 15,
+                      ),
+                      onTap: () =>
+                          context.push('/notebook/folder/${childFolder.id}'),
+                    ),
+                  );
+                }, childCount: childFolders.length),
+              ),
+            ),
+          if (state.error != null)
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Text(
+                  state.error!,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
                 ),
-              );
-            },
-          );
-        },
-      ),
-      floatingActionButton: SuperFab(
-        expandIcon: const Icon(LucideIcons.plus),
-        collapseIcon: const Icon(LucideIcons.x),
-        actions: [
-          FabAction(icon: const Icon(LucideIcons.mic), label: 'Record'),
-          FabAction(icon: const Icon(LucideIcons.upload), label: 'Upload'),
-          FabAction(
-            icon: const Icon(LucideIcons.folderPlus),
-            label: 'New Folder',
-          ),
-          FabAction(
-            icon: const Icon(LucideIcons.filePlus),
-            label: 'New Note',
-            onPressed: () => context.push('/notebook/addTask'),
-          ),
+              ),
+            ),
+          if (tasks.isEmpty)
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: Center(
+                child: state.isLoading
+                    ? const CircularProgressIndicator.adaptive()
+                    : Text(
+                        childFolders.isEmpty
+                            ? 'No notes or folders yet.'
+                            : 'No notes in this folder yet.',
+                        style: const TextStyle(fontSize: 20),
+                      ),
+              ),
+            )
+          else
+            SliverList(
+              delegate: SliverChildBuilderDelegate((context, index) {
+                final task = tasks[index];
+                return Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 5,
+                  ),
+                  child: ListTile(
+                    title: Text(
+                      task.displayTitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 18),
+                    ),
+                    leading: const Icon(LucideIcons.asterisk),
+                    shape: RoundedRectangleBorder(
+                      side: BorderSide(
+                        color: Theme.of(context).colorScheme.onSurface,
+                        width: 2,
+                      ),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(
+                      vertical: 5,
+                      horizontal: 15,
+                    ),
+                    onTap: () =>
+                        context.push('/notebook/note/${task.id}', extra: task),
+                  ),
+                );
+              }, childCount: tasks.length),
+            ),
         ],
       ),
     );
   }
 
-  String _formatDate(Object? value) {
-    final date = DateTime.tryParse(value?.toString() ?? '');
-    if (date == null) return '';
-    return DateFormat.yMMMd().add_jm().format(date.toLocal());
+  Future<void> _refresh() async {
+    final cubit = context.read<TaskCubit>();
+    await Future.wait([
+      cubit.refreshTasks(),
+      cubit.fetchFolders(forceRefresh: true),
+    ]);
   }
+
+  Future<void> _createFolder() async {
+    final name = await showNewFolderDialog(context);
+    if (!mounted || name == null) return;
+
+    try {
+      await context.read<TaskCubit>().createFolder(
+        name,
+        parentId: widget.folderId,
+      );
+    } catch (error) {
+      if (!mounted) return;
+      final message = error.toString().replaceFirst('Exception: ', '');
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
+    }
+  }
+}
+
+class _ErrorMessage extends StatelessWidget {
+  const _ErrorMessage({required this.message, required this.onRetry});
+
+  final String message;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(message, textAlign: TextAlign.center),
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            onPressed: onRetry,
+            icon: const Icon(LucideIcons.refreshCw),
+            label: const Text('Try again'),
+          ),
+        ],
+      ),
+    ),
+  );
 }

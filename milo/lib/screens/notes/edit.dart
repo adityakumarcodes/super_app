@@ -8,10 +8,11 @@ import 'package:milo/features/notes/task_cubit.dart';
 import 'package:milo/core/task.dart';
 
 class AddTaskScreen extends StatefulWidget {
-  const AddTaskScreen({super.key, this.note});
+  const AddTaskScreen({super.key, this.note, this.folderId});
 
   /// The note to edit, or null to create a new one.
   final Task? note;
+  final int? folderId;
 
   @override
   State<AddTaskScreen> createState() => _AddTaskScreenState();
@@ -61,7 +62,11 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
     setState(() => _isSaving = true);
     try {
       final saved = note == null
-          ? await tasks.createTask(title: title, content: body)
+          ? await tasks.createTask(
+              title: title,
+              content: body,
+              folderId: widget.folderId,
+            )
           : await tasks.updateTask(note.id, title: title, content: content);
       if (mounted) context.pop(saved);
     } catch (error) {

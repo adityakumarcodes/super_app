@@ -16,8 +16,14 @@ class CategoryItem {
 class IconTile extends StatelessWidget {
   final CategoryItem item;
   final VoidCallback onTap;
+  final VoidCallback? onLongPress;
 
-  const IconTile({super.key, required this.item, required this.onTap});
+  const IconTile({
+    super.key,
+    required this.item,
+    required this.onTap,
+    this.onLongPress,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -32,6 +38,7 @@ class IconTile extends StatelessWidget {
 
     return InkWell(
       onTap: onTap,
+      onLongPress: onLongPress,
       borderRadius: BorderRadius.circular(12),
       child: Container(
         padding: const EdgeInsets.all(12),

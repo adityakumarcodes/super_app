@@ -104,15 +104,19 @@ model NotesPage {
 }
 
 model NotesFolder {
-  id        Int         @id @default(autoincrement())
+  id        Int           @id @default(autoincrement())
   userId    String
-  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  parentId  Int?
+  parent    NotesFolder?  @relation("NotesFolderHierarchy", fields: [parentId], references: [id], onDelete: SetNull)
+  children  NotesFolder[] @relation("NotesFolderHierarchy")
   name      String
-  createdAt DateTime    @default(now())
+  createdAt DateTime      @default(now())
   notes     NotesPage[]
 
   @@unique([userId, name])
   @@index([userId])
+  @@index([parentId])
   @@map("notes_folder")
 }
 

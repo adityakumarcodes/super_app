@@ -117,16 +117,58 @@ export class NotesService {
   async findAllFolders(userId: string) {
     return this.prisma.notesFolder.findMany({
       where: { userId },
-      orderBy: { name: 'asc' },
-      select: { id: true, name: true, createdAt: true },
+      orderBy: { id: 'asc' },
+      select: { id: true, name: true, parentId: true, createdAt: true },
     });
   }
 
-  async createFolder(userId: string, name: string) {
+  async createFolder(
+    userId: string,
+    name: string,
+    parentId: number | null = null,
+  ) {
     try {
+      if (parentId !== null) {
+        const parent = await this.prisma.notesFolder.findFirst({
+          where: { id: parentId, userId },
+          select: { id: true },
+        });
+        if (!parent) {
+          throw new NotFoundException('Parent folder not found.');
+        }
+      }
+
       return await this.prisma.notesFolder.create({
-        data: { userId, name },
-        select: { id: true, name: true, createdAt: true },
+        data: { userId, name, parentId },
+        select: { id: true, name: true, parentId: true, createdAt: true },
+      });
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2002'
+      ) {
+        throw new ConflictException('A folder with this name already exists.');
+      }
+      throw error;
+    }
+  }
+
+  async renameFolder(id: number, userId: string, name: string) {
+    try {
+      return await this.prisma.$transaction(async (tx) => {
+        const existing = await tx.notesFolder.findFirst({
+          where: { id, userId },
+          select: { id: true },
+        });
+        if (!existing) {
+          throw new NotFoundException('Folder not found.');
+        }
+
+        return tx.notesFolder.update({
+          where: { id: existing.id },
+          data: { name },
+          select: { id: true, name: true, parentId: true, createdAt: true },
+        });
       });
     } catch (error) {
       if (

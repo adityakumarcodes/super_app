@@ -120,7 +120,10 @@ function parseNoteInput(body: unknown, requireChange: boolean): NoteInput {
   };
 }
 
-export function parseCreateFolderInput(body: unknown): { name: string } {
+export function parseCreateFolderInput(body: unknown): {
+  name: string;
+  parentId?: number | null;
+} {
   const input = asObject(body);
   const name = input?.name;
   if (typeof name !== 'string' || !name.trim() || name.trim().length > 60) {
@@ -128,8 +131,20 @@ export function parseCreateFolderInput(body: unknown): { name: string } {
       'Folder name must be between 1 and 60 characters.',
     );
   }
+  const parentId = input?.parentId;
+  if (
+    parentId !== undefined &&
+    parentId !== null &&
+    (typeof parentId !== 'number' ||
+      !Number.isInteger(parentId) ||
+      parentId < 1)
+  ) {
+    throw new BadRequestException(
+      'parentId must be a positive integer or null.',
+    );
+  }
 
-  return { name: name.trim() };
+  return { name: name.trim(), parentId };
 }
 
 export function parseCreateNoteInput(body: unknown): NoteInput {

@@ -3,6 +3,7 @@
 class Task {
   final int id;
   final String title;
+  final int? folderId;
 
   /// Signed, display-ready cover image URL.
   final String? coverUrl;
@@ -17,6 +18,7 @@ class Task {
   const Task({
     required this.id,
     required this.title,
+    this.folderId,
     this.coverUrl,
     this.content,
     this.createdOn = '',
@@ -28,6 +30,7 @@ class Task {
     return Task(
       id: (json['id'] as num).toInt(),
       title: json['title'] as String? ?? '',
+      folderId: (json['folderId'] as num?)?.toInt(),
       coverUrl: json['coverUrl'] as String?,
       content: json['content'] as String?,
       createdOn: json['createdAt'] as String? ?? '',
@@ -49,4 +52,18 @@ class Task {
     final trimmedTitle = title.trim();
     return trimmedTitle.isEmpty ? 'Untitled note' : trimmedTitle;
   }
+}
+
+class NotesFolder {
+  final int id;
+  final String name;
+  final int? parentId;
+
+  const NotesFolder({required this.id, required this.name, this.parentId});
+
+  factory NotesFolder.fromApi(Map<String, dynamic> json) => NotesFolder(
+    id: (json['id'] as num).toInt(),
+    name: json['name'] as String,
+    parentId: (json['parentId'] as num?)?.toInt(),
+  );
 }

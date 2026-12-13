@@ -119,10 +119,11 @@ GoRouter _createRouter(AuthCubit authCubit) {
         ],
       ),
       GoRoute(
-        path: '/notebook/folder/:name',
+        path: '/notebook/folder/:id',
         builder: (context, state) {
-          final folderName = state.pathParameters['name']!;
-          return FolderList(folderName: folderName);
+          final folderId = int.tryParse(state.pathParameters['id'] ?? '');
+          if (folderId == null) return const _MissingNotePage();
+          return FolderList(folderId: folderId);
         },
       ),
       GoRoute(
@@ -140,7 +141,9 @@ GoRouter _createRouter(AuthCubit authCubit) {
       ),
       GoRoute(
         path: '/notebook/addTask',
-        builder: (context, state) => const AddTaskScreen(),
+        builder: (context, state) => AddTaskScreen(
+          folderId: int.tryParse(state.uri.queryParameters['folderId'] ?? ''),
+        ),
       ),
       GoRoute(
         path: '/notebook/note/:id/edit',

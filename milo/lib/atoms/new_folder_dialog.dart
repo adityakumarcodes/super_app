@@ -1,25 +1,63 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Asks for a folder name. Returns the trimmed name, or null when the dialog
-/// is cancelled or the name is empty.
-Future<String?> showNewFolderDialog(BuildContext context) async {
+Future<String?> showNewFolderDialog(BuildContext context) => _showFolderDialog(
+  context,
+  title: 'New folder',
+  initialName: '',
+  submitLabel: 'Create',
+);
+
+Future<String?> showRenameFolderDialog(
+  BuildContext context,
+  String currentName,
+) => _showFolderDialog(
+  context,
+  title: 'Rename folder',
+  initialName: currentName,
+  submitLabel: 'Save',
+);
+
+Future<String?> _showFolderDialog(
+  BuildContext context, {
+  required String title,
+  required String initialName,
+  required String submitLabel,
+}) async {
   final name = await showDialog<String>(
     context: context,
-    builder: (_) => const _NewFolderDialog(),
+    builder: (_) => _FolderNameDialog(
+      title: title,
+      initialName: initialName,
+      submitLabel: submitLabel,
+    ),
   );
   final trimmed = name?.trim() ?? '';
   return trimmed.isEmpty ? null : trimmed;
 }
 
-class _NewFolderDialog extends StatefulWidget {
-  const _NewFolderDialog();
+class _FolderNameDialog extends StatefulWidget {
+  const _FolderNameDialog({
+    required this.title,
+    required this.initialName,
+    required this.submitLabel,
+  });
+
+  final String title;
+  final String initialName;
+  final String submitLabel;
 
   @override
-  State<_NewFolderDialog> createState() => _NewFolderDialogState();
+  State<_FolderNameDialog> createState() => _FolderNameDialogState();
 }
 
-class _NewFolderDialogState extends State<_NewFolderDialog> {
-  final _controller = TextEditingController();
+class _FolderNameDialogState extends State<_FolderNameDialog> {
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.initialName);
+  }
 
   @override
   void dispose() {
@@ -34,9 +72,10 @@ class _NewFolderDialogState extends State<_NewFolderDialog> {
     );
 
     return AlertDialog(
-      title: const Text('New folder'),
+      title: Text(widget.title),
       content: TextField(
         controller: _controller,
+        maxLength: 60,
         decoration: const InputDecoration(
           hintText: 'Enter folder name',
           border: OutlineInputBorder(
@@ -54,7 +93,7 @@ class _NewFolderDialogState extends State<_NewFolderDialog> {
         FilledButton(
           style: buttonStyle,
           onPressed: () => Navigator.of(context).pop(_controller.text),
-          child: const Text('Create'),
+          child: Text(widget.submitLabel),
         ),
       ],
     );

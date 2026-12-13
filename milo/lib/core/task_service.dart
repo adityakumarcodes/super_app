@@ -25,6 +25,53 @@ class TaskService {
     }
   }
 
+  Future<List<NotesFolder>> fetchFolders() async {
+    try {
+      final response = await _dio
+          .get<List<dynamic>>('${AppConfig.notesUrl}folders')
+          .timeout(AppConfig.requestTimeout);
+      return (response.data ?? const [])
+          .whereType<Map>()
+          .map(
+            (folder) => NotesFolder.fromApi(Map<String, dynamic>.from(folder)),
+          )
+          .toList(growable: false);
+    } catch (error) {
+      throw _error(
+        error,
+        'Could not load folders. Check your connection and try again.',
+      );
+    }
+  }
+
+  Future<NotesFolder> createFolder(String name, {int? parentId}) async {
+    try {
+      final response = await _dio
+          .post<Map<String, dynamic>>(
+            '${AppConfig.notesUrl}folders',
+            data: {'name': name, 'parentId': parentId},
+          )
+          .timeout(AppConfig.requestTimeout);
+      return NotesFolder.fromApi(response.data!);
+    } catch (error) {
+      throw _error(error, 'Could not create folder. Try again.');
+    }
+  }
+
+  Future<NotesFolder> renameFolder(int id, String name) async {
+    try {
+      final response = await _dio
+          .patch<Map<String, dynamic>>(
+            '${AppConfig.notesUrl}folders/$id',
+            data: {'name': name},
+          )
+          .timeout(AppConfig.requestTimeout);
+      return NotesFolder.fromApi(response.data!);
+    } catch (error) {
+      throw _error(error, 'Could not rename folder. Try again.');
+    }
+  }
+
   Future<Task> fetchTask(int id) async {
     try {
       final response = await _dio
@@ -43,17 +90,32 @@ class TaskService {
   Future<Task> createTask({
     required String title,
     required String content,
+    int? folderId,
   }) async {
     try {
       final response = await _dio
           .post<Map<String, dynamic>>(
             AppConfig.notesUrl,
-            data: {'title': title, 'content': content},
+            data: {'title': title, 'content': content, 'folderId': folderId},
           )
           .timeout(AppConfig.requestTimeout);
       return Task.fromApi(response.data!);
     } catch (error) {
       throw _error(error, 'Could not save the note. Try again.');
+    }
+  }
+
+  Future<Task> moveTaskToFolder(int id, int? folderId) async {
+    try {
+      final response = await _dio
+          .patch<Map<String, dynamic>>(
+            '${AppConfig.notesUrl}$id',
+            data: {'folderId': folderId},
+          )
+          .timeout(AppConfig.requestTimeout);
+      return Task.fromApi(response.data!);
+    } catch (error) {
+      throw _error(error, 'Could not move the note. Try again.');
     }
   }
 
