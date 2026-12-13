@@ -4,6 +4,7 @@ import 'package:milo/atoms/icon_tile.dart';
 import 'package:milo/atoms/new_folder_dialog.dart';
 import 'package:milo/core/task.dart';
 import 'package:milo/features/notes/task_cubit.dart';
+import 'package:milo/atoms/audio.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -155,6 +156,7 @@ class _NotebookPageState extends State<NotebookPage> {
                       }).toList(),
                     ),
                   ),
+                const SliverToBoxAdapter(child: AudioWidget()),
                 if (tasks.isEmpty)
                   const SliverToBoxAdapter(
                     child: Center(
@@ -199,18 +201,15 @@ class _NotebookPageState extends State<NotebookPage> {
   }
 
   Widget _buildTaskItem(BuildContext context, Task task) {
+    final extension = task.displayTitle.split('.').last;
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-          side: BorderSide(
-            color: Theme.of(context).colorScheme.onSurface,
-            width: 2,
-          ),
-        ),
-        leading: const Icon(LucideIcons.asterisk),
+        tileColor: Theme.of(context).colorScheme.surfaceContainerHighest,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        leading: Icon(getFileIcon(extension)),
         title: ScrollingText(
           text: task.displayTitle,
           style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w500),
@@ -231,6 +230,22 @@ class _NotebookPageState extends State<NotebookPage> {
     } catch (error) {
       if (!mounted) return;
       _showMessage(error);
+    }
+  }
+
+  IconData getFileIcon(String extension) {
+    switch (extension.toLowerCase()) {
+      case 'pdf':
+        return LucideIcons.fileText;
+      case 'xls':
+      case 'xlsx':
+      case 'csv':
+        return LucideIcons.table2;
+      case 'ppt':
+      case 'pptx':
+        return LucideIcons.presentation;
+      default:
+        return LucideIcons.file;
     }
   }
 
