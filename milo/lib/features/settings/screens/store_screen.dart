@@ -1,0 +1,89 @@
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:milo/shared/widgets/fab.dart';
+import 'package:milo/features/settings/screens/app_details_screen.dart';
+import 'package:milo/features/settings/widgets/logo_shape.dart';
+
+class AppStoreScreen extends StatelessWidget {
+  const AppStoreScreen({super.key});
+
+  static const _apps = <(String, IconData, String)>[
+    ('Notes', LucideIcons.bookOpen, 'Capture your thoughts and ideas.'),
+    ('Chat', LucideIcons.messageCircleMore, 'Stay connected with your team.'),
+    ('Adi', LucideIcons.astroid, 'Your AI companion for everything.'),
+    ('Cal', LucideIcons.infinity, 'A calculator for everyday math.'),
+    ('Social', LucideIcons.pyramid, 'Connect, share, and discover.'),
+    ('Shop', LucideIcons.store, 'Bring your business online.'),
+    // ('Food', LucideIcons.utensils, 'Discover food worth sharing.'),
+    // ('Travel', LucideIcons.helicopter, 'Explore places for adventures.'),
+  ];
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('App Store')),
+      floatingActionButton: Fab(
+        tooltip: 'Search',
+        icon: LucideIcons.search,
+        onPressed: () {},
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final width = constraints.maxWidth;
+            final columns = width >= 720
+                ? 4
+                : width >= 480
+                ? 3
+                : 2;
+            const gap = 16.0;
+            final itemWidth = (width - gap * (columns - 1)) / columns;
+            final shapeSize = itemWidth < 160 ? 96.0 : 120.0;
+
+            return Wrap(
+              spacing: gap,
+              runSpacing: 24,
+              children: [
+                for (final (name, icon, about) in _apps)
+                  SizedBox(
+                    width: itemWidth,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(24),
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => AppDetailsPage(
+                            name: name,
+                            icon: icon,
+                            about: about,
+                          ),
+                        ),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        child: Column(
+                          children: [
+                            Hero(
+                              tag: name,
+                              child: LogoShape(icon: icon, size: shapeSize),
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              name,
+                              textAlign: TextAlign.center,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context).textTheme.titleMedium,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
