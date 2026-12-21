@@ -10,6 +10,7 @@ Future<({String title, List<String> memberIds})?> showNewGroupSheet(
 }) {
   return M3EBottomSheet.show<({String title, List<String> memberIds})>(
     context,
+    initialValue: M3EBottomSheetValue.expanded,
     builder: (sheetContext) => _NewGroupSheetBody(users: availableUsers),
   );
 }
@@ -40,7 +41,7 @@ class _NewGroupSheetBodyState extends State<_NewGroupSheetBody> {
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
     return SafeArea(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(16, 8, 16, 16 + bottomInset),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -71,7 +72,7 @@ class _NewGroupSheetBodyState extends State<_NewGroupSheetBody> {
             ),
             const SizedBox(height: 8),
             ConstrainedBox(
-              constraints: const BoxConstraints(maxHeight: 260),
+              constraints: const BoxConstraints(maxHeight: 240),
               child: ListView.builder(
                 shrinkWrap: true,
                 itemCount: widget.users.length,
@@ -107,7 +108,7 @@ class _NewGroupSheetBodyState extends State<_NewGroupSheetBody> {
             const SizedBox(height: 12),
             M3EButton(
               onPressed: _canCreate
-                  ? () => Navigator.pop(context, (
+                  ? () => Navigator.of(context, rootNavigator: true).pop((
                       title: _titleController.text.trim(),
                       memberIds: _selectedIds.toList(),
                     ))

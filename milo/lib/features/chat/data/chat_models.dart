@@ -15,14 +15,13 @@ enum MessageStatus {
   bool get needsAttention => this == failed || this == unconfirmed;
 }
 
-/// Theme-matched icon reactions (no emoji font required).
+/// Theme-matched 5-icon reactions from Lucide (no emoji font required).
 enum ReactionKind {
   like('Like', LucideIcons.thumbsUp),
   love('Love', LucideIcons.heart),
+  laugh('Haha', LucideIcons.laugh),
   celebrate('Celebrate', LucideIcons.partyPopper),
-  ship('Ship', LucideIcons.rocket),
-  looking('Looking', LucideIcons.eye),
-  done('Done', LucideIcons.checkCheck);
+  ship('Ship', LucideIcons.rocket);
 
   const ReactionKind(this.label, this.icon);
 
