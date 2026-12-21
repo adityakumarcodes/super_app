@@ -1,10 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:milo/app/routes.dart';
 import 'package:milo/features/auth/cubit/auth_cubit.dart';
-import 'package:milo/features/settings/screens/about_screen.dart';
-import 'package:milo/features/settings/screens/store_screen.dart';
-import 'package:milo/features/settings/screens/appearance_screen.dart';
-import 'package:milo/features/settings/screens/profile_screen.dart';
 import 'package:milo/features/settings/widgets/settings_tile.dart';
 
 class SettingsPage extends StatelessWidget {
@@ -28,44 +26,28 @@ class SettingsPage extends StatelessWidget {
                   icon: Icons.person_outline,
                   title: 'Profile',
                   subtitle: 'Manage your personal info',
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const ProfilePage(),
-                    ),
-                  ),
+                  onTap: () => context.push(AppRoutes.settingsProfile),
                 ),
                 const SizedBox(height: 16),
                 SettingsTile(
                   icon: Icons.palette_outlined,
                   title: 'Appearance',
                   subtitle: 'Customize your experience',
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const AppearancePage(),
-                    ),
-                  ),
+                  onTap: () => context.push(AppRoutes.settingsAppearance),
                 ),
                 const SizedBox(height: 16),
                 SettingsTile(
                   icon: Icons.storefront_outlined,
                   title: 'App Store',
                   subtitle: 'Explore new apps',
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const AppStoreScreen(),
-                    ),
-                  ),
+                  onTap: () => context.push(AppRoutes.settingsStore),
                 ),
                 const SizedBox(height: 16),
                 SettingsTile(
                   icon: Icons.info_outline,
                   title: 'About',
                   subtitle: 'App info & credits',
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const AboutMiloPage(),
-                    ),
-                  ),
+                  onTap: () => context.push(AppRoutes.settingsAbout),
                 ),
               ],
             ),

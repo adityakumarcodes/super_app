@@ -85,3 +85,10 @@ const List<_ShopCategory> _categories = [
   _ShopCategory('Baby', LucideIcons.baby),
   _ShopCategory('Brands', LucideIcons.tags),
 ];
+
+ShopProduct? findShopProduct(int id) {
+  for (final product in _products) {
+    if (product.id == id) return product;
+  }
+  return null;
+}

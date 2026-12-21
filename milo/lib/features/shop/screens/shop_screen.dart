@@ -1,5 +1,9 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:milo/app/routes.dart';
+import 'package:milo/features/shop/cubit/shop_cubit.dart';
 import 'package:milo/shared/widgets/my_app_bar.dart';
 
 part 'data.dart';
@@ -20,8 +24,6 @@ class _ShopPageState extends State<ShopPage>
   String _selectedCategory = 'Grocery';
   String _searchQuery = '';
   bool _showingWishlist = false;
-  final Set<int> _wishlist = {};
-  final Map<int, int> _cart = {};
   late final TabController _categoryController;
 
   @override
@@ -68,68 +70,24 @@ class _ShopPageState extends State<ShopPage>
     }).toList();
   }
 
-  void _addToCart(ShopProduct product, int quantity) {
-    setState(() {
-      _cart.update(
-        product.id,
-        (current) => current + quantity,
-        ifAbsent: () => quantity,
-      );
-    });
-  }
-
-  void _toggleWishlist(ShopProduct product) {
-    setState(() {
-      if (!_wishlist.add(product.id)) _wishlist.remove(product.id);
-    });
-  }
-
-  void _pushPage(WidgetBuilder builder) {
-    Navigator.of(
-      context,
-      rootNavigator: true,
-    ).push<void>(MaterialPageRoute<void>(builder: builder)).then((_) {
-      if (mounted) setState(() {});
-    });
-  }
-
   void _openProduct(ShopProduct product) {
-    _pushPage(
-      (_) => ProductDetailsScreen(
-        product: product,
-        isWishlisted: _wishlist.contains(product.id),
-        onWishlistToggle: () => _toggleWishlist(product),
-        onAddToCart: _addToCart,
-      ),
-    );
+    context.push(AppRoutes.shopProduct(product.id));
   }
 
   void _openCart() {
-    _pushPage(
-      (_) => CartScreen(
-        products: _products,
-        cart: Map<int, int>.from(_cart),
-        onQuantityChanged: (id, quantity) {
-          setState(() {
-            if (quantity <= 0) {
-              _cart.remove(id);
-            } else {
-              _cart[id] = quantity;
-            }
-          });
-        },
-      ),
-    );
+    context.push(AppRoutes.shopCart);
   }
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    final shopCubit = context.read<ShopCubit>();
+    final wishlist = context.watch<ShopCubit>().state.wishlist;
     final products = _showingWishlist
         ? _products
               .where(
                 (product) =>
-                    _wishlist.contains(product.id) &&
+                    wishlist.contains(product.id) &&
                     product.name.toLowerCase().contains(
                       _searchQuery.trim().toLowerCase(),
                     ),
@@ -239,9 +197,9 @@ class _ShopPageState extends State<ShopPage>
                     final product = products[index];
                     return _ProductCard(
                       product: product,
-                      isWishlisted: _wishlist.contains(product.id),
+                      isWishlisted: wishlist.contains(product.id),
                       onTap: () => _openProduct(product),
-                      onWishlistTap: () => _toggleWishlist(product),
+                      onWishlistTap: () => shopCubit.toggleWishlist(product.id),
                     );
                   }, childCount: products.length),
                   gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(

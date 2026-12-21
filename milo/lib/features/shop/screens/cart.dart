@@ -1,51 +1,20 @@
 part of 'shop_screen.dart';
 
-class CartScreen extends StatefulWidget {
-  final List<ShopProduct> products;
-  final Map<int, int> cart;
-  final void Function(int id, int quantity) onQuantityChanged;
-
-  const CartScreen({
-    super.key,
-    required this.products,
-    required this.cart,
-    required this.onQuantityChanged,
-  });
-
-  @override
-  State<CartScreen> createState() => _CartScreenState();
-}
-
-class _CartScreenState extends State<CartScreen> {
-  late Map<int, int> _cart;
-
-  @override
-  void initState() {
-    super.initState();
-    _cart = Map<int, int>.from(widget.cart);
-  }
-
-  void _changeQuantity(int id, int quantity) {
-    setState(() {
-      if (quantity <= 0) {
-        _cart.remove(id);
-      } else {
-        _cart[id] = quantity;
-      }
-    });
-    widget.onQuantityChanged(id, quantity);
-  }
+class CartScreen extends StatelessWidget {
+  const CartScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final items = widget.products
-        .where((product) => (_cart[product.id] ?? 0) > 0)
+    final shopCubit = context.read<ShopCubit>();
+    final cart = context.watch<ShopCubit>().state.cart;
+    final items = _products
+        .where((product) => (cart[product.id] ?? 0) > 0)
         .toList();
     final total = items.fold<int>(
       0,
-      (sum, product) => sum + product.price * (_cart[product.id] ?? 0),
+      (sum, product) => sum + product.price * (cart[product.id] ?? 0),
     );
 
     return Scaffold(
@@ -73,7 +42,7 @@ class _CartScreenState extends State<CartScreen> {
                     separatorBuilder: (_, _) => const SizedBox(height: 12),
                     itemBuilder: (context, index) {
                       final product = items[index];
-                      final quantity = _cart[product.id] ?? 0;
+                      final quantity = cart[product.id] ?? 0;
                       return Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
@@ -122,14 +91,15 @@ class _CartScreenState extends State<CartScreen> {
                                   _QuantityStepper(
                                     quantity: quantity,
                                     onChanged: (value) =>
-                                        _changeQuantity(product.id, value),
+                                        shopCubit.setQuantity(product.id, value),
                                   ),
                                 ],
                               ),
                             ),
                             IconButton(
                               tooltip: 'Remove item',
-                              onPressed: () => _changeQuantity(product.id, 0),
+                              onPressed: () =>
+                                  shopCubit.setQuantity(product.id, 0),
                               icon: Icon(
                                 LucideIcons.trash2,
                                 size: 18,

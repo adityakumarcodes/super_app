@@ -62,7 +62,7 @@ class _MyHomePageState extends State<MyHomePage> {
                     final item = categories[index];
                     return IconTile(
                       item: item,
-                      onTap: () => context.push(item.route),
+                      onTap: () => context.go(item.route),
                     );
                   },
                 ),
@@ -80,15 +80,18 @@ class _MyHomePageState extends State<MyHomePage> {
 }
 
 class AppBottomNavigation extends StatelessWidget {
-  const AppBottomNavigation({super.key});
+  const AppBottomNavigation({super.key, required this.navigationShell});
+
+  final StatefulNavigationShell navigationShell;
 
   @override
   Widget build(BuildContext context) {
-    final location = GoRouterState.of(context).uri.path;
     final colorScheme = Theme.of(context).colorScheme;
     final tabs = context.watch<NavigationCubit>().state.visibleTabs;
 
-    final currentIndex = tabs.indexWhere((tab) => location == tab.route);
+    final currentIndex = tabs.indexWhere(
+      (tab) => tab.index == navigationShell.currentIndex,
+    );
 
     return Container(
       decoration: const BoxDecoration(
@@ -99,8 +102,11 @@ class AppBottomNavigation extends StatelessWidget {
             ? tabs.indexOf(NavigationTab.home)
             : currentIndex,
         onDestinationSelected: (index) {
-          final route = tabs[index].route;
-          if (location != route) context.push(route);
+          final branchIndex = tabs[index].index;
+          navigationShell.goBranch(
+            branchIndex,
+            initialLocation: branchIndex == navigationShell.currentIndex,
+          );
         },
         backgroundColor: colorScheme.surface,
         elevation: 4,

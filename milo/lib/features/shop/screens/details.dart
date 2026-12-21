@@ -2,16 +2,10 @@ part of 'shop_screen.dart';
 
 class ProductDetailsScreen extends StatefulWidget {
   final ShopProduct product;
-  final bool isWishlisted;
-  final VoidCallback onWishlistToggle;
-  final void Function(ShopProduct product, int quantity) onAddToCart;
 
   const ProductDetailsScreen({
     super.key,
     required this.product,
-    required this.isWishlisted,
-    required this.onWishlistToggle,
-    required this.onAddToCart,
   });
 
   @override
@@ -20,22 +14,14 @@ class ProductDetailsScreen extends StatefulWidget {
 
 class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
   int _quantity = 1;
-  late bool _isWishlisted;
-
-  @override
-  void initState() {
-    super.initState();
-    _isWishlisted = widget.isWishlisted;
-  }
-
-  void _toggleWishlist() {
-    widget.onWishlistToggle();
-    setState(() => _isWishlisted = !_isWishlisted);
-  }
 
   @override
   Widget build(BuildContext context) {
     final product = widget.product;
+    final shopCubit = context.read<ShopCubit>();
+    final isWishlisted = context.select(
+      (ShopCubit cubit) => cubit.state.isWishlisted(product.id),
+    );
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
@@ -44,11 +30,11 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
         // title: Text(product.name, maxLines: 1, overflow: TextOverflow.ellipsis),
         actions: [
           IconButton(
-            tooltip: _isWishlisted ? 'Remove from wishlist' : 'Add to wishlist',
-            onPressed: _toggleWishlist,
+            tooltip: isWishlisted ? 'Remove from wishlist' : 'Add to wishlist',
+            onPressed: () => shopCubit.toggleWishlist(product.id),
             icon: Icon(
               Icons.favorite,
-              color: _isWishlisted
+              color: isWishlisted
                   ? colorScheme.error
                   : colorScheme.onSurfaceVariant,
             ),
@@ -139,8 +125,8 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
           child: FilledButton.icon(
             onPressed: () {
-              widget.onAddToCart(product, _quantity);
-              Navigator.pop(context);
+              shopCubit.addToCart(product.id, _quantity);
+              context.pop();
             },
             icon: const Icon(LucideIcons.shoppingBag),
             label: Text('Add to bag · ₹${product.price * _quantity}'),

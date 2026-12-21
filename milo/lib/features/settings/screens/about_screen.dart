@@ -1,5 +1,7 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:milo/app/routes.dart';
 
 class AboutMiloPage extends StatelessWidget {
   const AboutMiloPage({super.key});
@@ -65,9 +67,7 @@ class AboutMiloPage extends StatelessWidget {
             title: const Text('Licenses'),
             subtitle: const Text('Open-source software licenses'),
             trailing: const Icon(Icons.chevron_right),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const LicensePage()),
-            ),
+            onTap: () => context.push(AppRoutes.settingsLicenses),
           ),
         ],
       ),

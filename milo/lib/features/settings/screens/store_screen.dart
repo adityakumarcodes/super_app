@@ -1,22 +1,13 @@
+import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:milo/app/routes.dart';
+import 'package:milo/features/settings/data/store_apps.dart';
 import 'package:milo/shared/widgets/fab.dart';
-import 'package:milo/features/settings/screens/app_details_screen.dart';
 import 'package:milo/features/settings/widgets/logo_shape.dart';
 
 class AppStoreScreen extends StatelessWidget {
   const AppStoreScreen({super.key});
-
-  static const _apps = <(String, IconData, String)>[
-    ('Notes', LucideIcons.bookOpen, 'Capture your thoughts and ideas.'),
-    ('Chat', LucideIcons.messageCircleMore, 'Stay connected with your team.'),
-    ('Adi', LucideIcons.astroid, 'Your AI companion for everything.'),
-    ('Cal', LucideIcons.infinity, 'A calculator for everyday math.'),
-    ('Social', LucideIcons.pyramid, 'Connect, share, and discover.'),
-    ('Shop', LucideIcons.store, 'Bring your business online.'),
-    // ('Food', LucideIcons.utensils, 'Discover food worth sharing.'),
-    // ('Travel', LucideIcons.helicopter, 'Explore places for adventures.'),
-  ];
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -44,31 +35,26 @@ class AppStoreScreen extends StatelessWidget {
               spacing: gap,
               runSpacing: 24,
               children: [
-                for (final (name, icon, about) in _apps)
+                for (final app in storeApps)
                   SizedBox(
                     width: itemWidth,
                     child: InkWell(
                       borderRadius: BorderRadius.circular(24),
-                      onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => AppDetailsPage(
-                            name: name,
-                            icon: icon,
-                            about: about,
-                          ),
-                        ),
+                      onTap: () => context.push(
+                        AppRoutes.settingsStoreApp(app.name),
+                        extra: app,
                       ),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(vertical: 8),
                         child: Column(
                           children: [
                             Hero(
-                              tag: name,
-                              child: LogoShape(icon: icon, size: shapeSize),
+                              tag: app.name,
+                              child: LogoShape(icon: app.icon, size: shapeSize),
                             ),
                             const SizedBox(height: 8),
                             Text(
-                              name,
+                              app.name,
                               textAlign: TextAlign.center,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
