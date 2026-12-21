@@ -420,7 +420,9 @@ class ChatCubit extends Cubit<ChatState> {
     String userId, {
     required bool isTyping,
   }) {
-    final current = [...(state.typingByConversation[conversationId] ?? const [])];
+    final current = List<String>.of(
+      state.typingByConversation[conversationId] ?? const <String>[],
+    );
     if (isTyping) {
       if (!current.contains(userId)) current.add(userId);
     } else {
