@@ -109,7 +109,8 @@ class FakeChatRepository implements ChatRepository {
             id: 'msg_${convId}_1',
             conversationId: convId,
             senderId: id,
-            messageContent: 'Hey! Have you seen the new Material 3 Expressive specs?',
+            messageContent:
+                'Hey! Have you seen the new Material 3 Expressive specs?',
             messageType: 'receiver',
             sentAt: now.subtract(const Duration(days: 1, hours: 3)),
           ),
@@ -119,7 +120,9 @@ class FakeChatRepository implements ChatRepository {
             senderId: currentUserId,
             messageContent: 'Yes, rolling them out to Milo Chat right now.',
             messageType: 'sender',
-            sentAt: now.subtract(const Duration(days: 1, hours: 2, minutes: 50)),
+            sentAt: now.subtract(
+              const Duration(days: 1, hours: 2, minutes: 50),
+            ),
             status: MessageStatus.read,
             reactions: {
               ReactionKind.love: [id],

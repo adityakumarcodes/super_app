@@ -90,8 +90,9 @@ class _ChatPageState extends State<ChatPage> {
                               },
                             ),
                       filled: true,
-                      fillColor:
-                          Theme.of(context).colorScheme.surfaceContainerHighest,
+                      fillColor: Theme.of(context)
+                          .colorScheme
+                          .surfaceContainerHighest,
                       contentPadding: const EdgeInsets.symmetric(vertical: 12),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(24),
@@ -146,13 +147,13 @@ class _ChatPageState extends State<ChatPage> {
                       key: ValueKey(conv.id),
                       state: state,
                       conversation: conv,
-                      selected: isWide && state.selectedConversationId == conv.id,
+                      selected:
+                          isWide && state.selectedConversationId == conv.id,
                       onTap: () {
                         cubit.selectConversation(conv.id);
                         if (!isWide) context.push(AppRoutes.chatDetails);
                       },
-                      onAvatarTap: (user) =>
-                          _showProfilePreview(context, user),
+                      onAvatarTap: (user) => _showProfilePreview(context, user),
                     );
                   }, childCount: conversations.length),
                 ),
@@ -409,10 +410,7 @@ class _ConversationTile extends StatelessWidget {
         width: 52,
         height: 52,
         color: colorScheme.secondaryContainer,
-        child: Icon(
-          LucideIcons.users,
-          color: colorScheme.onSecondaryContainer,
-        ),
+        child: Icon(LucideIcons.users, color: colorScheme.onSecondaryContainer),
       );
     }
 
@@ -424,10 +422,7 @@ class _ConversationTile extends StatelessWidget {
               ? null
               : () => onAvatarTap(peer),
           child: peer == null || peer.imageURL.isEmpty
-              ? CircleAvatar(
-                  radius: 26,
-                  child: Text(peer?.initials ?? '?'),
-                )
+              ? CircleAvatar(radius: 26, child: Text(peer?.initials ?? '?'))
               : Hero(
                   tag: 'chat-profile-${peer.imageURL}',
                   child: ClipOval(
@@ -498,19 +493,23 @@ class _MessageHitTile extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               text: TextSpan(
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
-                ),
+                style: Theme.of(context).textTheme.bodyMedium
+                    ?.copyWith(color: colorScheme.onSurfaceVariant),
                 children: [
                   TextSpan(text: text.substring(0, matchIndex)),
                   TextSpan(
-                    text: text.substring(matchIndex, matchIndex + lowerQuery.length),
+                    text: text.substring(
+                      matchIndex,
+                      matchIndex + lowerQuery.length,
+                    ),
                     style: TextStyle(
                       color: colorScheme.primary,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
-                  TextSpan(text: text.substring(matchIndex + lowerQuery.length)),
+                  TextSpan(
+                    text: text.substring(matchIndex + lowerQuery.length),
+                  ),
                 ],
               ),
             ),

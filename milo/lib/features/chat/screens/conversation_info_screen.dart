@@ -75,15 +75,17 @@ class ConversationInfoScreen extends StatelessWidget {
                             ),
                     ),
                     const SizedBox(height: 14),
-                    Text(title, style: Theme.of(context).textTheme.headlineSmall),
+                    Text(
+                      title,
+                      style: Theme.of(context).textTheme.headlineSmall,
+                    ),
                     const SizedBox(height: 4),
                     Text(
                       conv.isGroup
                           ? '${conv.memberIds.length} members'
                           : (peer?.role ?? peer?.phoneNumber ?? 'Direct chat'),
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                      ),
+                      style: Theme.of(context).textTheme.bodyMedium
+                          ?.copyWith(color: colorScheme.onSurfaceVariant),
                     ),
                   ],
                 ),

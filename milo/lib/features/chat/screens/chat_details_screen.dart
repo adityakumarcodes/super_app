@@ -159,7 +159,9 @@ class _ChatDetailsState extends State<ChatDetails> {
         final conv = state.conversationById(convId);
         if (conv == null) {
           return Scaffold(
-            appBar: widget.embedded ? null : AppBar(leading: const BackButton()),
+            appBar: widget.embedded
+                ? null
+                : AppBar(leading: const BackButton()),
             body: const Center(child: Text('Select a conversation to start.')),
           );
         }
@@ -168,8 +170,9 @@ class _ChatDetailsState extends State<ChatDetails> {
         final cubit = context.read<ChatCubit>();
         final title = state.conversationTitle(conv);
         final peer = state.peerFor(conv);
-        final profileImageUrl =
-            peer != null && peer.imageURL.isNotEmpty ? peer.imageURL : null;
+        final profileImageUrl = peer != null && peer.imageURL.isNotEmpty
+            ? peer.imageURL
+            : null;
         final conversationMessages = state.messagesFor(conv.id);
         final messagesById = {for (final m in conversationMessages) m.id: m};
         final typingUsers = state.typingUsersFor(conv.id);
@@ -212,7 +215,7 @@ class _ChatDetailsState extends State<ChatDetails> {
                           conv.isGroup
                               ? '${conv.memberIds.length} members'
                               : (peer?.phoneNumber ??
-                                  _presenceLabel(peer?.presence)),
+                                    _presenceLabel(peer?.presence)),
                           style: Theme.of(context).textTheme.bodySmall
                               ?.copyWith(color: colorScheme.onSurfaceVariant),
                         ),
@@ -294,7 +297,7 @@ class _ChatDetailsState extends State<ChatDetails> {
                   author: replyTarget.isSender
                       ? 'You'
                       : (state.usersById[replyTarget.senderId]?.name ??
-                          'Message'),
+                            'Message'),
                   text: replyTarget.messageContent,
                   onCancel: () => cubit.setReplyingTo(null),
                 ),
@@ -479,9 +482,8 @@ class _DateSeparator extends StatelessWidget {
         ),
         child: Text(
           label,
-          style: Theme.of(context).textTheme.labelSmall?.copyWith(
-            color: colorScheme.onSurfaceVariant,
-          ),
+          style: Theme.of(context).textTheme.labelSmall
+              ?.copyWith(color: colorScheme.onSurfaceVariant),
         ),
       ),
     );

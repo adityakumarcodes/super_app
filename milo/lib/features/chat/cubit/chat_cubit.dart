@@ -6,10 +6,7 @@ import 'package:milo/features/chat/data/chat_repository.dart';
 
 /// A message hit returned when searching across all chat threads.
 class ChatSearchHit {
-  const ChatSearchHit({
-    required this.conversation,
-    required this.message,
-  });
+  const ChatSearchHit({required this.conversation, required this.message});
 
   final ChatConversation conversation;
   final ChatMessage message;
@@ -56,8 +53,7 @@ class ChatState {
   /// Active workspace users (online or away) for the top presence strip.
   List<ChatUsers> get activeUsers => usersById.values
       .where(
-        (user) =>
-            user.id != currentUserId && user.presence != Presence.offline,
+        (user) => user.id != currentUserId && user.presence != Presence.offline,
       )
       .toList(growable: false);
 
@@ -120,8 +116,7 @@ class ChatState {
     for (final conv in sortedConversations) {
       final msgs = messagesByConversation[conv.id] ?? const [];
       for (final msg in msgs.reversed) {
-        if (!msg.isSystem &&
-            msg.messageContent.toLowerCase().contains(query)) {
+        if (!msg.isSystem && msg.messageContent.toLowerCase().contains(query)) {
           hits.add(ChatSearchHit(conversation: conv, message: msg));
         }
       }
@@ -192,8 +187,9 @@ class ChatCubit extends Cubit<ChatState> {
         usersById: users,
         conversations: conversations,
         messagesByConversation: _repository.initialMessages,
-        selectedConversationId:
-            conversations.isNotEmpty ? conversations.first.id : null,
+        selectedConversationId: conversations.isNotEmpty
+            ? conversations.first.id
+            : null,
       ),
     );
   }
@@ -227,8 +223,7 @@ class ChatCubit extends Cubit<ChatState> {
           normalizedPhone != null &&
           normalizedPhone.isNotEmpty &&
           peer.phoneNumber == normalizedPhone;
-      final sameName =
-          peer.name.toLowerCase() == contact.name.toLowerCase();
+      final sameName = peer.name.toLowerCase() == contact.name.toLowerCase();
       if (sameId || samePhone || sameName) {
         selectConversation(conv.id);
         return conv.id;
@@ -262,10 +257,7 @@ class ChatCubit extends Cubit<ChatState> {
   }
 
   /// Creates a new group conversation and selects it.
-  String createGroup({
-    required String title,
-    required List<String> memberIds,
-  }) {
+  String createGroup({required String title, required List<String> memberIds}) {
     final trimmed = title.trim();
     final convId = 'group_${DateTime.now().millisecondsSinceEpoch}';
     final allMembers = {state.currentUserId, ...memberIds}.toList();
@@ -302,8 +294,7 @@ class ChatCubit extends Cubit<ChatState> {
 
   void setFilter(ChatFilter filter) => emit(state.copyWith(filter: filter));
 
-  void setSearchQuery(String query) =>
-      emit(state.copyWith(searchQuery: query));
+  void setSearchQuery(String query) => emit(state.copyWith(searchQuery: query));
 
   void setDraft(String conversationId, String text) {
     final next = {...state.drafts};
@@ -446,9 +437,7 @@ class ChatCubit extends Cubit<ChatState> {
     final updatedConversations = [
       for (final conv in state.conversations)
         if (conv.id == conversationId)
-          conv.copyWith(
-            lastMessage: () => list.isEmpty ? null : list.last,
-          )
+          conv.copyWith(lastMessage: () => list.isEmpty ? null : list.last)
         else
           conv,
     ];

@@ -3,10 +3,7 @@ part of 'shop_screen.dart';
 class ProductDetailsScreen extends StatefulWidget {
   final ShopProduct product;
 
-  const ProductDetailsScreen({
-    super.key,
-    required this.product,
-  });
+  const ProductDetailsScreen({super.key, required this.product});
 
   @override
   State<ProductDetailsScreen> createState() => _ProductDetailsScreenState();

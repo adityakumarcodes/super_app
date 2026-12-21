@@ -210,9 +210,7 @@ class _ReactionPill extends StatelessWidget {
               : colorScheme.surfaceContainerHigh,
           borderRadius: BorderRadius.circular(999),
           border: Border.all(
-            color: selected
-                ? colorScheme.primary
-                : colorScheme.outlineVariant,
+            color: selected ? colorScheme.primary : colorScheme.outlineVariant,
           ),
         ),
         child: Row(

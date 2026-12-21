@@ -104,12 +104,7 @@ class _ChatInputBarState extends State<ChatInputBar> {
                             decoration: const InputDecoration(
                               hintText: 'Message',
                               border: InputBorder.none,
-                              contentPadding: EdgeInsets.fromLTRB(
-                                4,
-                                12,
-                                4,
-                                12,
-                              ),
+                              contentPadding: EdgeInsets.fromLTRB(4, 12, 4, 12),
                             ),
                           ),
                         ),

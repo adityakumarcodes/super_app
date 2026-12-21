@@ -14,14 +14,11 @@ class ApiClient {
     errorMessage,
   );
 
-  Future<T> post<T>(
-    String url, {
-    Object? data,
-    required String errorMessage,
-  }) => _run(
-    () => _dio.post<T>(url, data: data).timeout(AppConfig.requestTimeout),
-    errorMessage,
-  );
+  Future<T> post<T>(String url, {Object? data, required String errorMessage}) =>
+      _run(
+        () => _dio.post<T>(url, data: data).timeout(AppConfig.requestTimeout),
+        errorMessage,
+      );
 
   Future<T> patch<T>(
     String url, {

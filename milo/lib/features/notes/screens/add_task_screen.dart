@@ -165,61 +165,71 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
               ),
             )
           : Form(
-        child: Padding(
-          padding: const EdgeInsets.all(12.0),
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const SizedBox(height: 24.0),
-                    TextFormField(
-                      focusNode: _taskFocus,
-                      decoration: const InputDecoration(
-                        hintText: 'Title',
-                        hintStyle: TextStyle(fontSize: 40, color: Colors.grey),
-                        border: InputBorder.none,
-                      ),
-                      controller: _task,
-                      style: const TextStyle(fontSize: 40), //for cursor size
-                      maxLines: null,
-                      textInputAction: TextInputAction.next,
-                      keyboardType: TextInputType.name,
-                      textCapitalization: TextCapitalization.sentences,
-                    ),
-                    const SizedBox(height: 30.0),
-                    if (canEditBody) NoteFormatBar(controller: _description),
-                    SizedBox(
-                      height: 150,
-                      child: TextFormField(
-                        enabled: canEditBody,
-                        decoration: InputDecoration(
-                          border: InputBorder.none,
-                          hintText: canEditBody ? 'Enter description here...' : 'This note has rich content. Edit it on the web.',
-                          hintStyle: const TextStyle(
-                            fontSize: 20,
-                            color: Colors.grey,
+              child: Padding(
+                padding: const EdgeInsets.all(12.0),
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const SizedBox(height: 24.0),
+                          TextFormField(
+                            focusNode: _taskFocus,
+                            decoration: const InputDecoration(
+                              hintText: 'Title',
+                              hintStyle: TextStyle(
+                                fontSize: 40,
+                                color: Colors.grey,
+                              ),
+                              border: InputBorder.none,
+                            ),
+                            controller: _task,
+                            style: const TextStyle(
+                              fontSize: 40,
+                            ), //for cursor size
+                            maxLines: null,
+                            textInputAction: TextInputAction.next,
+                            keyboardType: TextInputType.name,
+                            textCapitalization: TextCapitalization.sentences,
                           ),
-                        ),
-                        controller: _description,
-                        style: const TextStyle(fontSize: 20), //for cursor size
-                        maxLines: null,
-                        expands: true,
-                        textInputAction: TextInputAction.newline,
-                        keyboardType: TextInputType.multiline,
-                        textCapitalization: TextCapitalization.sentences,
+                          const SizedBox(height: 30.0),
+                          if (canEditBody)
+                            NoteFormatBar(controller: _description),
+                          SizedBox(
+                            height: 150,
+                            child: TextFormField(
+                              enabled: canEditBody,
+                              decoration: InputDecoration(
+                                border: InputBorder.none,
+                                hintText: canEditBody
+                                    ? 'Enter description here...'
+                                    : 'This note has rich content. Edit it on the web.',
+                                hintStyle: const TextStyle(
+                                  fontSize: 20,
+                                  color: Colors.grey,
+                                ),
+                              ),
+                              controller: _description,
+                              style: const TextStyle(
+                                fontSize: 20,
+                              ), //for cursor size
+                              maxLines: null,
+                              expands: true,
+                              textInputAction: TextInputAction.newline,
+                              keyboardType: TextInputType.multiline,
+                              textCapitalization: TextCapitalization.sentences,
+                            ),
+                          ),
+                          const SizedBox(height: 24.0),
+                        ],
                       ),
-                    ),
-                    const SizedBox(height: 24.0),
-                  ],
+                    ],
+                  ),
                 ),
-              ],
+              ),
             ),
-          ),
-        ),
-      ),
       // body:Padding(
       // padding: const EdgeInsets.all(8.0),
       // child: TextField(

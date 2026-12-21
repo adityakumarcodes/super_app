@@ -49,80 +49,80 @@ class _NewGroupSheetBodyState extends State<_NewGroupSheetBody> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-            Text(
-              'New Group',
-              style: Theme.of(context).textTheme.titleLarge,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: _titleController,
-              onChanged: (_) => setState(() {}),
-              textCapitalization: TextCapitalization.words,
-              decoration: InputDecoration(
-                labelText: 'Group name',
-                hintText: 'e.g. Design Sync',
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
+              Text(
+                'New Group',
+                style: Theme.of(context).textTheme.titleLarge,
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 16),
+              TextField(
+                controller: _titleController,
+                onChanged: (_) => setState(() {}),
+                textCapitalization: TextCapitalization.words,
+                decoration: InputDecoration(
+                  labelText: 'Group name',
+                  hintText: 'e.g. Design Sync',
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: 12),
-            Text(
-              'Members (${_selectedIds.length} selected)',
-              style: Theme.of(context).textTheme.labelLarge,
-            ),
-            const SizedBox(height: 8),
-            SizedBox(
-              height: 220,
-              child: ListView.builder(
-                itemCount: widget.users.length,
-                itemBuilder: (context, index) {
-                  final user = widget.users[index];
-                  final selected = _selectedIds.contains(user.id);
-                  return CheckboxListTile(
-                    value: selected,
-                    onChanged: (checked) {
-                      setState(() {
-                        if (checked == true) {
-                          _selectedIds.add(user.id);
-                        } else {
-                          _selectedIds.remove(user.id);
-                        }
-                      });
-                    },
-                    secondary: ClipOval(
-                      child: user.imageURL.isNotEmpty
-                          ? ProfileImage(
-                              url: user.imageURL,
-                              width: 40,
-                              height: 40,
-                            )
-                          : CircleAvatar(child: Text(user.initials)),
-                    ),
-                    title: Text(user.name),
-                    subtitle: Text(user.role),
-                  );
-                },
+              const SizedBox(height: 12),
+              Text(
+                'Members (${_selectedIds.length} selected)',
+                style: Theme.of(context).textTheme.labelLarge,
               ),
-            ),
-            const SizedBox(height: 12),
-            M3EButton(
-              onPressed: _canCreate
-                  ? () => Navigator.of(context, rootNavigator: true).pop((
-                      title: _titleController.text.trim(),
-                      memberIds: _selectedIds.toList(),
-                    ))
-                  : null,
-              style: M3EButtonStyle.filled,
-              size: M3EButtonSize.md,
-              shape: M3EButtonShape.round,
-              child: const Text('Create Group'),
-            ),
-          ],
+              const SizedBox(height: 8),
+              SizedBox(
+                height: 220,
+                child: ListView.builder(
+                  itemCount: widget.users.length,
+                  itemBuilder: (context, index) {
+                    final user = widget.users[index];
+                    final selected = _selectedIds.contains(user.id);
+                    return CheckboxListTile(
+                      value: selected,
+                      onChanged: (checked) {
+                        setState(() {
+                          if (checked == true) {
+                            _selectedIds.add(user.id);
+                          } else {
+                            _selectedIds.remove(user.id);
+                          }
+                        });
+                      },
+                      secondary: ClipOval(
+                        child: user.imageURL.isNotEmpty
+                            ? ProfileImage(
+                                url: user.imageURL,
+                                width: 40,
+                                height: 40,
+                              )
+                            : CircleAvatar(child: Text(user.initials)),
+                      ),
+                      title: Text(user.name),
+                      subtitle: Text(user.role),
+                    );
+                  },
+                ),
+              ),
+              const SizedBox(height: 12),
+              M3EButton(
+                onPressed: _canCreate
+                    ? () => Navigator.of(context, rootNavigator: true).pop((
+                        title: _titleController.text.trim(),
+                        memberIds: _selectedIds.toList(),
+                      ))
+                    : null,
+                style: M3EButtonStyle.filled,
+                size: M3EButtonSize.md,
+                shape: M3EButtonShape.round,
+                child: const Text('Create Group'),
+              ),
+            ],
+          ),
         ),
       ),
-    ),
     );
   }
 }

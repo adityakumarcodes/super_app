@@ -2,10 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 /// Immutable cart and wishlist state for the Shop feature.
 class ShopState {
-  const ShopState({
-    this.wishlist = const {},
-    this.cart = const {},
-  });
+  const ShopState({this.wishlist = const {}, this.cart = const {}});
 
   final Set<int> wishlist;
   final Map<int, int> cart;
@@ -13,13 +10,8 @@ class ShopState {
   bool isWishlisted(int productId) => wishlist.contains(productId);
   int quantityOf(int productId) => cart[productId] ?? 0;
 
-  ShopState copyWith({
-    Set<int>? wishlist,
-    Map<int, int>? cart,
-  }) => ShopState(
-    wishlist: wishlist ?? this.wishlist,
-    cart: cart ?? this.cart,
-  );
+  ShopState copyWith({Set<int>? wishlist, Map<int, int>? cart}) =>
+      ShopState(wishlist: wishlist ?? this.wishlist, cart: cart ?? this.cart);
 }
 
 /// Manages Shop wishlist and cart mutations across Shop routes.

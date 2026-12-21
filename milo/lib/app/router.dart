@@ -168,10 +168,7 @@ GoRouter createAppRouter(AuthCubit authCubit) {
             );
           }
           final task = state.extra;
-          return AddTaskScreen(
-            noteId: id,
-            note: task is Task ? task : null,
-          );
+          return AddTaskScreen(noteId: id, note: task is Task ? task : null);
         },
       ),
       GoRoute(

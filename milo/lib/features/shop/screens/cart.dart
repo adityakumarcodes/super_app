@@ -90,8 +90,10 @@ class CartScreen extends StatelessWidget {
                                   const SizedBox(height: 7),
                                   _QuantityStepper(
                                     quantity: quantity,
-                                    onChanged: (value) =>
-                                        shopCubit.setQuantity(product.id, value),
+                                    onChanged: (value) => shopCubit.setQuantity(
+                                      product.id,
+                                      value,
+                                    ),
                                   ),
                                 ],
                               ),

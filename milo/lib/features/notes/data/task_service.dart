@@ -12,7 +12,8 @@ class TaskService {
   Future<List<Task>> fetchTasks() async {
     final data = await _client.get<List<dynamic>>(
       AppConfig.notesUrl,
-      errorMessage: 'Could not load notes. Check your connection and try again.',
+      errorMessage:
+          'Could not load notes. Check your connection and try again.',
     );
     return data
         .whereType<Map>()

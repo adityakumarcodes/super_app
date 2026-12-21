@@ -3,11 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// Metadata for an app listed in the Milo App Store.
 class StoreApp {
-  const StoreApp({
-    required this.name,
-    required this.icon,
-    required this.about,
-  });
+  const StoreApp({required this.name, required this.icon, required this.about});
 
   final String name;
   final IconData icon;
