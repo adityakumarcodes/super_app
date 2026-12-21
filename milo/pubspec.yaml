@@ -49,9 +49,6 @@ dependencies:
   material_ui: ^1.13.0
   flutter_contacts: ^2.6.4
   audioplayers: ^6.8.1
-  record: ^7.2.0
-  web_socket_channel: ^3.0.3
-
 
 dev_dependencies:
   flutter_test:

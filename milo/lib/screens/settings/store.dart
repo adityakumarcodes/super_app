@@ -11,7 +11,7 @@ class AppStoreScreen extends StatelessWidget {
     ('Notes', LucideIcons.bookOpen, 'Capture your thoughts and ideas.'),
     ('Chat', LucideIcons.messageCircleMore, 'Stay connected with your team.'),
     ('Adi', LucideIcons.astroid, 'Your AI companion for everything.'),
-    ('Cal', LucideIcons.infinity, 'Quick calculations, made simple.'),
+    ('Cal', LucideIcons.infinity, 'A simple calculator for everyday math.'),
     ('Social', LucideIcons.pyramid, 'Connect, share, and discover.'),
     ('Shop', LucideIcons.store, 'Bring your business online.'),
     // ('Food', LucideIcons.utensils, 'Discover food worth sharing.'),

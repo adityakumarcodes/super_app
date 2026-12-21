@@ -7,7 +7,6 @@ import { AuthModule } from './auth/auth.module';
 import { NotesModule } from './notes/notes.module';
 import { StorageModule } from './storage/storage.module';
 import { EmailModule } from './email/email.module';
-import { DeepgramModule } from './deepgram/deepgram.module';
 
 @Module({
   imports: [
@@ -18,7 +17,6 @@ import { DeepgramModule } from './deepgram/deepgram.module';
     NotesModule,
     StorageModule,
     EmailModule,
-    DeepgramModule,
   ],
   controllers: [AppController],
 })
