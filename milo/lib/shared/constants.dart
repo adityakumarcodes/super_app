@@ -1,3 +1,5 @@
+import 'package:milo/features/chat/data/chat_models.dart';
+
 final List taskItems = [
   // {
   //   "time": 1741714961759,
@@ -70,23 +72,6 @@ final List taskItems = [
   {'title': 'Item 10', 'subtitle': 'Description 10'},
 ];
 
-class ChatUsers {
-  String name;
-  String location;
-  String messageText;
-  String imageURL;
-  String time;
-  String? phoneNumber;
-  ChatUsers({
-    required this.name,
-    required this.location,
-    required this.messageText,
-    required this.imageURL,
-    required this.time,
-    this.phoneNumber,
-  });
-}
-
 List<ChatUsers> chatUsers = [
   ChatUsers(
     name: "Jane Russel",
@@ -145,12 +130,6 @@ List<ChatUsers> chatUsers = [
     time: "18 Feb",
   ),
 ];
-
-class ChatMessage {
-  String messageContent;
-  String messageType;
-  ChatMessage({required this.messageContent, required this.messageType});
-}
 
 List<ChatMessage> messages = [
   ChatMessage(messageContent: "Hello, Will", messageType: "receiver"),

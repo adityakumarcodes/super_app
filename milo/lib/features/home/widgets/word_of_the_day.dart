@@ -65,7 +65,7 @@ class _WordOfTheDayState extends State<WordOfTheDay> {
                         children: [
                           const SizedBox(height: 30),
                           Text(
-                            data[index]['word']!,
+                            data[index].word,
                             textAlign: TextAlign.center,
                             style: GoogleFonts.dancingScript(
                               fontSize: 40,
@@ -74,7 +74,7 @@ class _WordOfTheDayState extends State<WordOfTheDay> {
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            data[index]['meaning']!,
+                            data[index].meaning,
                             textAlign: TextAlign.center,
                             style: const TextStyle(
                               fontSize: 18,

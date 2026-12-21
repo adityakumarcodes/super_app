@@ -1,7 +1,7 @@
 import 'package:flutter_contacts/flutter_contacts.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:milo/shared/constants.dart';
+import 'package:milo/features/chat/data/chat_models.dart';
 
 class ContactPickerPage extends StatefulWidget {
   const ContactPickerPage({super.key});

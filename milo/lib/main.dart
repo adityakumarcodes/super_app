@@ -8,14 +8,17 @@ import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:milo/features/notes/screens/folder_list_screen.dart';
+import 'package:milo/core/network/api_client.dart';
 import 'package:milo/core/routing/cubit_router_refresh.dart';
 import 'package:milo/features/auth/cubit/auth_cubit.dart';
 import 'package:milo/features/chat/cubit/chat_cubit.dart';
+import 'package:milo/features/chat/data/chat_models.dart';
 import 'package:milo/features/home/cubit/word_cubit.dart';
+import 'package:milo/features/home/data/word_repository.dart';
 import 'package:milo/features/notes/cubit/task_cubit.dart';
+import 'package:milo/features/notes/data/task_service.dart';
 import 'package:milo/features/settings/cubit/navigation_cubit.dart';
 import 'package:milo/features/settings/cubit/theme_cubit.dart';
-import 'package:milo/shared/constants.dart';
 import 'package:milo/core/config/app_config.dart';
 import 'package:milo/features/notes/data/task.dart';
 import 'package:milo/features/notes/screens/add_task_screen.dart';
@@ -44,26 +47,36 @@ Future<void> main() async {
   }
 
   final preferences = await PreferencesService.load();
+  final apiClient = ApiClient();
+  final taskService = TaskService(client: apiClient);
+  final wordRepository = WordRepository(apiClient);
   final authCubit = AuthCubit(FlutterBetterAuth.client);
   final router = _createRouter(authCubit);
   unawaited(authCubit.restoreSession());
 
   runApp(
     BetterAuthProvider(
-      child: MultiBlocProvider(
+      child: MultiRepositoryProvider(
         providers: [
-          BlocProvider.value(value: authCubit),
-          BlocProvider(create: (_) => ChatCubit()),
-          BlocProvider(create: (_) => NavigationCubit(preferences)),
-          BlocProvider(create: (_) => ThemeCubit(preferences)),
-          BlocProvider(create: (_) => WordCubit()),
-          BlocProvider(create: (_) => TaskCubit()),
+          RepositoryProvider.value(value: apiClient),
+          RepositoryProvider.value(value: taskService),
+          RepositoryProvider.value(value: wordRepository),
         ],
-        child: BlocListener<AuthCubit, AuthState>(
-          listenWhen: (previous, current) =>
-              previous.isAuthenticated && !current.isAuthenticated,
-          listener: (context, _) => context.read<TaskCubit>().clear(),
-          child: MyApp(router: router),
+        child: MultiBlocProvider(
+          providers: [
+            BlocProvider.value(value: authCubit),
+            BlocProvider(create: (_) => ChatCubit()),
+            BlocProvider(create: (_) => NavigationCubit(preferences)),
+            BlocProvider(create: (_) => ThemeCubit(preferences)),
+            BlocProvider(create: (_) => WordCubit(repository: wordRepository)),
+            BlocProvider(create: (_) => TaskCubit(taskService: taskService)),
+          ],
+          child: BlocListener<AuthCubit, AuthState>(
+            listenWhen: (previous, current) =>
+                previous.isAuthenticated && !current.isAuthenticated,
+            listener: (context, _) => context.read<TaskCubit>().clear(),
+            child: MyApp(router: router),
+          ),
         ),
       ),
     ),
