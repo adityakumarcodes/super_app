@@ -251,44 +251,50 @@ class ConversationInfoScreen extends StatelessWidget {
     final selected = <String>{};
     final picked = await M3EBottomSheet.show<List<String>>(
       context,
-      builder: (sheetContext) => StatefulBuilder(
-        builder: (context, setModalState) => SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  'Add people',
-                  style: Theme.of(context).textTheme.titleLarge,
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 8),
-                for (final user in candidates)
-                  CheckboxListTile(
-                    value: selected.contains(user.id),
-                    onChanged: (value) => setModalState(() {
-                      if (value == true) {
-                        selected.add(user.id);
-                      } else {
-                        selected.remove(user.id);
-                      }
-                    }),
-                    title: Text(user.name),
-                    subtitle: Text(user.role),
+      builder: (sheetContext) => Material(
+        type: MaterialType.transparency,
+        child: StatefulBuilder(
+          builder: (context, setModalState) => SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    'Add people',
+                    style: Theme.of(context).textTheme.titleLarge,
+                    textAlign: TextAlign.center,
                   ),
-                const SizedBox(height: 12),
-                M3EButton(
-                  onPressed: selected.isEmpty
-                      ? null
-                      : () => Navigator.pop(sheetContext, selected.toList()),
-                  style: M3EButtonStyle.filled,
-                  size: M3EButtonSize.md,
-                  shape: M3EButtonShape.round,
-                  child: const Text('Add selected'),
-                ),
-              ],
+                  const SizedBox(height: 8),
+                  for (final user in candidates)
+                    CheckboxListTile(
+                      value: selected.contains(user.id),
+                      onChanged: (value) => setModalState(() {
+                        if (value == true) {
+                          selected.add(user.id);
+                        } else {
+                          selected.remove(user.id);
+                        }
+                      }),
+                      title: Text(user.name),
+                      subtitle: Text(user.role),
+                    ),
+                  const SizedBox(height: 12),
+                  M3EButton(
+                    onPressed: selected.isEmpty
+                        ? null
+                        : () => Navigator.of(
+                            sheetContext,
+                            rootNavigator: true,
+                          ).pop(selected.toList()),
+                    style: M3EButtonStyle.filled,
+                    size: M3EButtonSize.md,
+                    shape: M3EButtonShape.round,
+                    child: const Text('Add selected'),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

@@ -1,5 +1,4 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:milo/features/chat/data/chat_models.dart';
 
@@ -64,13 +63,9 @@ class _ChatInputBarState extends State<ChatInputBar> {
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
                     for (final kind in ReactionKind.values)
-                      M3EIconButton(
+                      IconButton.filledTonal(
                         tooltip: kind.label,
-                        variant: M3EIconButtonVariant.tonal,
-                        size: M3EIconButtonSize.sm,
-                        shape: M3EIconButtonShapeVariant.round,
-                        width: M3EIconButtonWidth.defaultWidth,
-                        icon: Icon(kind.icon),
+                        icon: Icon(kind.icon, size: 20),
                         onPressed: () => _insertEmojiLabel(kind),
                       ),
                   ],

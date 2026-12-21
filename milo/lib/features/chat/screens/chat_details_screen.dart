@@ -105,23 +105,27 @@ class _ChatDetailsState extends State<ChatDetails> {
 
     M3EBottomSheet.show<void>(
       context,
-      builder: (sheetContext) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-          child: GridView.count(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            crossAxisCount: 3,
-            mainAxisSpacing: 16,
-            crossAxisSpacing: 16,
-            children: [
-              for (final (label, icon) in attachments)
-                CircularIconButton(
-                  label: label,
-                  icon: icon,
-                  onPress: () => Navigator.pop(sheetContext),
-                ),
-            ],
+      builder: (sheetContext) => Material(
+        type: MaterialType.transparency,
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+            child: GridView.count(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              crossAxisCount: 3,
+              mainAxisSpacing: 16,
+              crossAxisSpacing: 16,
+              children: [
+                for (final (label, icon) in attachments)
+                  CircularIconButton(
+                    label: label,
+                    icon: icon,
+                    onPress: () =>
+                        Navigator.of(sheetContext, rootNavigator: true).pop(),
+                  ),
+              ],
+            ),
           ),
         ),
       ),

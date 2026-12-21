@@ -40,13 +40,15 @@ class _NewGroupSheetBodyState extends State<_NewGroupSheetBody> {
   @override
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
-    return SafeArea(
-      child: SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(16, 8, 16, 16 + bottomInset),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
+    return Material(
+      type: MaterialType.transparency,
+      child: SafeArea(
+        child: SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(16, 8, 16, 16 + bottomInset),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
             Text(
               'New Group',
               style: Theme.of(context).textTheme.titleLarge,
@@ -71,10 +73,9 @@ class _NewGroupSheetBodyState extends State<_NewGroupSheetBody> {
               style: Theme.of(context).textTheme.labelLarge,
             ),
             const SizedBox(height: 8),
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxHeight: 240),
+            SizedBox(
+              height: 220,
               child: ListView.builder(
-                shrinkWrap: true,
                 itemCount: widget.users.length,
                 itemBuilder: (context, index) {
                   final user = widget.users[index];
@@ -121,6 +122,7 @@ class _NewGroupSheetBodyState extends State<_NewGroupSheetBody> {
           ],
         ),
       ),
+    ),
     );
   }
 }
