@@ -12,6 +12,7 @@ import 'package:milo/features/chat/data/chat_models.dart';
 import 'package:milo/features/chat/screens/chat_details_screen.dart';
 import 'package:milo/features/chat/screens/chat_screen.dart';
 import 'package:milo/features/chat/screens/contacts_screen.dart';
+import 'package:milo/features/chat/screens/conversation_info_screen.dart';
 import 'package:milo/features/home/screens/home_screen.dart';
 import 'package:milo/features/notes/data/task.dart';
 import 'package:milo/features/notes/screens/add_task_screen.dart';
@@ -183,6 +184,13 @@ GoRouter createAppRouter(AuthCubit authCubit) {
       GoRoute(
         path: AppRoutes.chatNew,
         builder: (context, state) => const ContactPickerPage(),
+      ),
+      GoRoute(
+        path: '/chat/info/:id',
+        builder: (context, state) {
+          final id = Uri.decodeComponent(state.pathParameters['id'] ?? '');
+          return ConversationInfoScreen(conversationId: id);
+        },
       ),
       GoRoute(
         path: '/shop/product/:id',

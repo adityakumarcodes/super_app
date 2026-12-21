@@ -18,6 +18,7 @@ abstract final class AppRoutes {
 
   static const chatDetails = '/chat/details';
   static const chatNew = '/chat/new';
+  static String chatInfo(String id) => '/chat/info/${Uri.encodeComponent(id)}';
 
   static String shopProduct(int id) => '/shop/product/$id';
   static const shopCart = '/shop/cart';

@@ -1,6 +1,9 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_contacts/flutter_contacts.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:milo/app/routes.dart';
+import 'package:milo/features/chat/cubit/chat_cubit.dart';
 import 'package:milo/features/chat/data/chat_models.dart';
 
 class ContactPickerPage extends StatefulWidget {
@@ -129,7 +132,8 @@ class _ContactPickerPageState extends State<ContactPickerPage>
       time: 'Now',
       phoneNumber: phoneNumber,
     );
-    context.push<void>('/chat/details', extra: user);
+    context.read<ChatCubit>().openOrCreateDirectChat(user);
+    context.push<void>(AppRoutes.chatDetails, extra: user);
   }
 
   @override
