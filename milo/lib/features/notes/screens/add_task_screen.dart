@@ -134,7 +134,7 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
 
     return Scaffold(
       appBar: MyAppBar(
-        title: _isEditing ? 'Edit Task' : 'Add Task',
+        title: Text(_isEditing ? 'Edit Task' : 'Add Task'),
         actions: [
           IconButton(
             tooltip: 'Save',

@@ -10,7 +10,7 @@ class MyAppBar extends StatelessWidget implements PreferredSizeWidget {
     super.key,
   });
 
-  final String title;
+  final Widget title;
   final List<Widget>? actions;
   final TextStyle? titleStyle;
   final int? titleMaxLines;
@@ -19,12 +19,7 @@ class MyAppBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     return AppBar(
-      title: Text(
-        title,
-        style: titleStyle,
-        maxLines: titleMaxLines,
-        overflow: titleOverflow,
-      ),
+      title: title,
       centerTitle: true,
       elevation: 2,
       shape: const Border(bottom: BorderSide(color: Colors.black, width: 2)),

@@ -8,7 +8,7 @@ class SocialPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const MyAppBar(title: 'Social'),
+      appBar: const MyAppBar(title: Text('Social')),
       floatingActionButton: FloatingActionButton(
         child: const Icon(LucideIcons.squarePen),
         onPressed: () => ScaffoldMessenger.of(context).showSnackBar(

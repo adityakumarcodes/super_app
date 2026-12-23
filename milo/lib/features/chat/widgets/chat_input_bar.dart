@@ -1,6 +1,5 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:milo/features/chat/data/chat_models.dart';
 
 /// Message composer with a 5-icon Lucide emoji/mood picker, attachment button,
 /// and a morphing voice/send button.
@@ -25,19 +24,6 @@ class ChatInputBar extends StatefulWidget {
 }
 
 class _ChatInputBarState extends State<ChatInputBar> {
-  bool _showEmojiPicker = false;
-
-  void _insertEmojiLabel(ReactionKind kind) {
-    final token = '[${kind.label}] ';
-    final current = widget.controller.text;
-    final next = '$current$token';
-    widget.controller.value = TextEditingValue(
-      text: next,
-      selection: TextSelection.collapsed(offset: next.length),
-    );
-    setState(() => _showEmojiPicker = false);
-  }
-
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
@@ -48,29 +34,6 @@ class _ChatInputBarState extends State<ChatInputBar> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (_showEmojiPicker)
-              Container(
-                margin: const EdgeInsets.only(bottom: 8),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 6,
-                ),
-                decoration: BoxDecoration(
-                  color: colorScheme.surfaceContainerHigh,
-                  borderRadius: BorderRadius.circular(24),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: [
-                    for (final kind in ReactionKind.values)
-                      IconButton.filledTonal(
-                        tooltip: kind.label,
-                        icon: Icon(kind.icon, size: 20),
-                        onPressed: () => _insertEmojiLabel(kind),
-                      ),
-                  ],
-                ),
-              ),
             Row(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
@@ -83,17 +46,6 @@ class _ChatInputBarState extends State<ChatInputBar> {
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        IconButton(
-                          tooltip: 'Emoji',
-                          icon: Icon(
-                            _showEmojiPicker
-                                ? LucideIcons.keyboard
-                                : LucideIcons.smile,
-                          ),
-                          onPressed: () => setState(
-                            () => _showEmojiPicker = !_showEmojiPicker,
-                          ),
-                        ),
                         Expanded(
                           child: TextField(
                             controller: widget.controller,
@@ -101,10 +53,13 @@ class _ChatInputBarState extends State<ChatInputBar> {
                             textCapitalization: TextCapitalization.sentences,
                             minLines: 1,
                             maxLines: 6,
-                            decoration: const InputDecoration(
-                              hintText: 'Message',
+                            decoration: InputDecoration(
+                              hintText: 'Type message...',
                               border: InputBorder.none,
-                              contentPadding: EdgeInsets.fromLTRB(4, 12, 4, 12),
+                              contentPadding: EdgeInsets.zero,
+                              filled: true,
+                              fillColor: Theme.of(context).colorScheme.surface
+                                  .withValues(alpha: 0.5),
                             ),
                           ),
                         ),

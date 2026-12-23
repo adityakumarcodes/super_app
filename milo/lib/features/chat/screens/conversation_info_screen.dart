@@ -8,7 +8,6 @@ import 'package:milo/features/chat/data/chat_models.dart';
 import 'package:milo/shared/widgets/my_app_bar.dart';
 import 'package:milo/shared/widgets/profile_image.dart';
 
-/// Material 3 Expressive details screen for a direct or group conversation.
 class ConversationInfoScreen extends StatelessWidget {
   const ConversationInfoScreen({super.key, required this.conversationId});
 
@@ -19,84 +18,86 @@ class ConversationInfoScreen extends StatelessWidget {
     return BlocBuilder<ChatCubit, ChatState>(
       builder: (context, state) {
         final conv = state.conversationById(conversationId);
+
         if (conv == null) {
           return Scaffold(
-            appBar: const MyAppBar(title: 'Details'),
+            appBar: const MyAppBar(title: Text('Details')),
             body: const Center(child: Text('Conversation not found.')),
           );
         }
 
         final cubit = context.read<ChatCubit>();
-        final colorScheme = Theme.of(context).colorScheme;
+        final theme = Theme.of(context);
+        final colors = theme.colorScheme;
         final title = state.conversationTitle(conv);
         final peer = state.peerFor(conv);
-        final members = [
-          for (final id in conv.memberIds)
-            if (id != state.currentUserId && state.usersById[id] != null)
-              state.usersById[id]!,
-        ];
 
         return Scaffold(
-          appBar: MyAppBar(
-            title: conv.isGroup ? 'Group Info' : 'Chat Info',
-            actions: [
-              if (conv.isGroup)
-                IconButton(
-                  tooltip: 'Rename group',
-                  icon: const Icon(LucideIcons.pencil),
-                  onPressed: () => _showRenameDialog(context, cubit, title),
-                ),
-            ],
-          ),
+          appBar: AppBar(),
           body: ListView(
             padding: const EdgeInsets.all(16),
             children: [
               Center(
                 child: Column(
                   children: [
-                    M3EShapeContainer.pill(
-                      width: 88,
-                      height: 88,
-                      color: colorScheme.primaryContainer,
+                    M3EShapeContainer.circle(
+                      width: 100,
+                      height: 100,
+                      color: colors.primaryContainer,
                       child: conv.isGroup || (peer?.imageURL.isEmpty ?? true)
                           ? Icon(
                               conv.isGroup
                                   ? LucideIcons.users
                                   : LucideIcons.user,
                               size: 38,
-                              color: colorScheme.onPrimaryContainer,
+                              color: colors.onPrimaryContainer,
                             )
                           : ClipOval(
                               child: ProfileImage(
                                 url: peer!.imageURL,
-                                width: 88,
-                                height: 88,
+                                width: 100,
+                                height: 100,
                               ),
                             ),
                     ),
                     const SizedBox(height: 14),
-                    Text(
-                      title,
-                      style: Theme.of(context).textTheme.headlineSmall,
-                    ),
+                    Text(title, style: theme.textTheme.headlineSmall),
                     const SizedBox(height: 4),
                     Text(
                       conv.isGroup
                           ? '${conv.memberIds.length} members'
-                          : (peer?.role ?? peer?.phoneNumber ?? 'Direct chat'),
-                      style: Theme.of(context).textTheme.bodyMedium
-                          ?.copyWith(color: colorScheme.onSurfaceVariant),
+                          : peer?.role ?? peer?.phoneNumber ?? 'Direct chat',
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 20),
+              Row(
+                children: [
+                  Expanded(
+                    child: IconButton.filledTonal(
+                      onPressed: () {},
+                      icon: const Icon(LucideIcons.phone),
+                      tooltip: 'Voice call',
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: IconButton.filledTonal(
+                      onPressed: () {},
+                      icon: const Icon(LucideIcons.video),
+                      tooltip: 'Video call',
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
               Card(
                 elevation: 0,
-                color: colorScheme.surfaceContainerLow,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(24),
-                ),
+                color: colors.surfaceContainerLow,
                 child: Column(
                   children: [
                     SwitchListTile(
@@ -112,6 +113,26 @@ class ConversationInfoScreen extends StatelessWidget {
                       value: conv.isMuted,
                       onChanged: (_) => cubit.toggleMute(conv.id),
                     ),
+                    const Divider(height: 1, indent: 16, endIndent: 16),
+                    ListTile(
+                      leading: const Icon(LucideIcons.ban),
+                      title: Text('Block $title'),
+                      onTap: () {},
+                    ),
+                    const Divider(height: 1, indent: 16, endIndent: 16),
+                    ListTile(
+                      leading: const Icon(LucideIcons.trash2),
+                      title: const Text('Clear chat'),
+                      onTap: () {},
+                    ),
+                    if (conv.isGroup) ...[
+                      const Divider(height: 1, indent: 16, endIndent: 16),
+                      ListTile(
+                        leading: const Icon(LucideIcons.userRoundPen),
+                        title: const Text('Rename group'),
+                        onTap: () => _showRenameDialog(context, cubit, title),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -122,7 +143,7 @@ class ConversationInfoScreen extends StatelessWidget {
                     Expanded(
                       child: Text(
                         'Members',
-                        style: Theme.of(context).textTheme.titleMedium,
+                        style: theme.textTheme.titleMedium,
                       ),
                     ),
                     M3EButton(
@@ -138,40 +159,40 @@ class ConversationInfoScreen extends StatelessWidget {
                 const SizedBox(height: 8),
                 Card(
                   elevation: 0,
-                  color: colorScheme.surfaceContainerLow,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(24),
-                  ),
+                  color: colors.surfaceContainerLow,
                   child: Column(
                     children: [
                       ListTile(
                         leading: CircleAvatar(
-                          backgroundColor: colorScheme.primaryContainer,
+                          backgroundColor: colors.primaryContainer,
                           child: const Text('Y'),
                         ),
                         title: const Text('You'),
                         subtitle: const Text('Owner'),
                       ),
-                      for (final member in members)
-                        ListTile(
-                          leading: ClipOval(
-                            child: member.imageURL.isNotEmpty
-                                ? ProfileImage(
-                                    url: member.imageURL,
-                                    width: 40,
-                                    height: 40,
+                      for (final id in conv.memberIds)
+                        if (id != state.currentUserId &&
+                            state.usersById[id] != null)
+                          ListTile(
+                            leading: state.usersById[id]!.imageURL.isEmpty
+                                ? CircleAvatar(
+                                    child: Text(state.usersById[id]!.initials),
                                   )
-                                : CircleAvatar(child: Text(member.initials)),
+                                : ClipOval(
+                                    child: ProfileImage(
+                                      url: state.usersById[id]!.imageURL,
+                                      width: 40,
+                                      height: 40,
+                                    ),
+                                  ),
+                            title: Text(state.usersById[id]!.name),
+                            subtitle: Text(state.usersById[id]!.role),
+                            trailing: IconButton(
+                              tooltip: 'Remove ${state.usersById[id]!.name}',
+                              icon: const Icon(LucideIcons.userMinus, size: 18),
+                              onPressed: () => cubit.removeMember(conv.id, id),
+                            ),
                           ),
-                          title: Text(member.name),
-                          subtitle: Text(member.role),
-                          trailing: IconButton(
-                            tooltip: 'Remove ${member.name}',
-                            icon: const Icon(LucideIcons.userMinus, size: 18),
-                            onPressed: () =>
-                                cubit.removeMember(conv.id, member.id),
-                          ),
-                        ),
                     ],
                   ),
                 ),
@@ -187,7 +208,7 @@ class ConversationInfoScreen extends StatelessWidget {
                   shape: M3EButtonShape.round,
                   child: Text(
                     'Leave group',
-                    style: TextStyle(color: colorScheme.error),
+                    style: TextStyle(color: colors.error),
                   ),
                 ),
               ],
@@ -201,12 +222,13 @@ class ConversationInfoScreen extends StatelessWidget {
   Future<void> _showRenameDialog(
     BuildContext context,
     ChatCubit cubit,
-    String currentTitle,
+    String title,
   ) async {
-    final controller = TextEditingController(text: currentTitle);
+    final controller = TextEditingController(text: title);
+
     final updated = await showDialog<String>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
+      builder: (context) => AlertDialog(
         title: const Text('Rename group'),
         content: TextField(
           controller: controller,
@@ -216,19 +238,21 @@ class ConversationInfoScreen extends StatelessWidget {
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
+            onPressed: () => Navigator.pop(context),
             child: const Text('Cancel'),
           ),
           FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, controller.text),
+            onPressed: () => Navigator.pop(context, controller.text),
             child: const Text('Save'),
           ),
         ],
       ),
     );
+
     controller.dispose();
+
     if (updated != null && updated.trim().isNotEmpty) {
-      cubit.renameGroup(conversationId, updated);
+      cubit.renameGroup(conversationId, updated.trim());
     }
   }
 
@@ -240,9 +264,12 @@ class ConversationInfoScreen extends StatelessWidget {
   ) async {
     final candidates = state.usersById.values
         .where(
-          (u) => u.id != state.currentUserId && !conv.memberIds.contains(u.id),
+          (user) =>
+              user.id != state.currentUserId &&
+              !conv.memberIds.contains(user.id),
         )
         .toList();
+
     if (candidates.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Everyone is already in this group.')),
@@ -251,33 +278,30 @@ class ConversationInfoScreen extends StatelessWidget {
     }
 
     final selected = <String>{};
+
     final picked = await M3EBottomSheet.show<List<String>>(
       context,
-      builder: (sheetContext) => Material(
+      builder: (context) => Material(
         type: MaterialType.transparency,
         child: StatefulBuilder(
-          builder: (context, setModalState) => SafeArea(
+          builder: (context, setState) => SafeArea(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
                     'Add people',
                     style: Theme.of(context).textTheme.titleLarge,
-                    textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 8),
                   for (final user in candidates)
                     CheckboxListTile(
                       value: selected.contains(user.id),
-                      onChanged: (value) => setModalState(() {
-                        if (value == true) {
-                          selected.add(user.id);
-                        } else {
-                          selected.remove(user.id);
-                        }
+                      onChanged: (value) => setState(() {
+                        value == true
+                            ? selected.add(user.id)
+                            : selected.remove(user.id);
                       }),
                       title: Text(user.name),
                       subtitle: Text(user.role),
@@ -286,10 +310,7 @@ class ConversationInfoScreen extends StatelessWidget {
                   M3EButton(
                     onPressed: selected.isEmpty
                         ? null
-                        : () => Navigator.of(
-                            sheetContext,
-                            rootNavigator: true,
-                          ).pop(selected.toList()),
+                        : () => Navigator.pop(context, selected.toList()),
                     style: M3EButtonStyle.filled,
                     size: M3EButtonSize.md,
                     shape: M3EButtonShape.round,
@@ -302,6 +323,7 @@ class ConversationInfoScreen extends StatelessWidget {
         ),
       ),
     );
+
     if (picked != null && picked.isNotEmpty) {
       cubit.addMembers(conversationId, picked);
     }

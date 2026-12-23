@@ -1,15 +1,16 @@
-import 'package:milo/shared/widgets/scrolling_text.dart';
-import 'package:milo/shared/widgets/super_fab.dart';
-import 'package:milo/shared/widgets/icon_tile.dart';
-import 'package:milo/features/notes/widgets/new_folder_dialog.dart';
-import 'package:milo/features/notes/data/task.dart';
-import 'package:milo/features/notes/cubit/task_cubit.dart';
-import 'package:milo/features/notes/widgets/audio_widget.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:milo/shared/widgets/my_app_bar.dart';
 import 'package:shimmer/shimmer.dart';
+
+import 'package:milo/features/notes/cubit/task_cubit.dart';
+import 'package:milo/features/notes/data/task.dart';
+import 'package:milo/features/notes/widgets/new_folder_dialog.dart';
+import 'package:milo/shared/widgets/icon_tile.dart';
+import 'package:milo/shared/widgets/scrolling_text.dart';
+import 'package:milo/shared/widgets/super_fab.dart';
 
 class NotebookPage extends StatefulWidget {
   const NotebookPage({super.key});
@@ -19,160 +20,53 @@ class NotebookPage extends StatefulWidget {
 }
 
 class _NotebookPageState extends State<NotebookPage> {
-  static CategoryItem _folder(NotesFolder folder) => CategoryItem(
-    icon: LucideIcons.folder,
-    text: folder.name,
-    route: '/notebook/folder/${folder.id}',
-  );
+  TaskCubit get cubit => context.read<TaskCubit>();
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<TaskCubit>().fetchTasks();
-      context.read<TaskCubit>().fetchFolders();
-    });
+    cubit
+      ..fetchTasks()
+      ..fetchFolders();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Notes'),
-        centerTitle: true,
-        elevation: 2,
-        shape: Border(bottom: BorderSide(color: Colors.black, width: 2)),
-      ),
+      appBar: MyAppBar(title: Text('Notes')),
       body: BlocBuilder<TaskCubit, TaskState>(
-        builder: (context, taskState) {
-          final tasks = taskState.tasks
-              .where((task) => task.folderId == null)
-              .toList(growable: false);
-          final folders = taskState.folders
-              .where((folder) => folder.parentId == null)
-              .toList(growable: false);
-          final isLoading = taskState.isLoading;
-          final error = taskState.error;
+        builder: (context, state) {
+          final tasks = state.tasks.where((t) => t.folderId == null).toList();
+          final folders = state.folders
+              .where((f) => f.parentId == null)
+              .toList();
 
-          // Once notes are shown, refreshing keeps them on screen.
-          if (isLoading && tasks.isEmpty) {
+          if (state.isLoading && tasks.isEmpty) {
             return const _NotesSkeleton();
           }
 
-          if (error != null && tasks.isEmpty) {
-            return Center(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(error, textAlign: TextAlign.center),
-                    const SizedBox(height: 12),
-                    OutlinedButton.icon(
-                      onPressed: () => context.read<TaskCubit>().refreshTasks(),
-                      icon: const Icon(LucideIcons.refreshCw),
-                      label: const Text('Try again'),
-                    ),
-                  ],
-                ),
-              ),
-            );
+          if (state.error != null && tasks.isEmpty) {
+            return _error(state.error!);
           }
 
           return RefreshIndicator(
-            onRefresh: _refresh,
+            onRefresh: () async {
+              await Future.wait([
+                cubit.refreshTasks(),
+                cubit.fetchFolders(forceRefresh: true),
+              ]);
+            },
             child: CustomScrollView(
-              // Lets pull-to-refresh work when the list is short.
               physics: const AlwaysScrollableScrollPhysics(),
               slivers: [
-                if (error != null)
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                      child: Text(
-                        error,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.error,
-                        ),
-                      ),
-                    ),
+                if (state.error != null) _message(state.error!),
+                if (state.folderError != null)
+                  _message(
+                    state.folderError!,
+                    retry: () => cubit.fetchFolders(forceRefresh: true),
                   ),
-                const SliverToBoxAdapter(child: SizedBox(height: 12)),
-                if (taskState.folderError != null)
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.all(12),
-                      child: Column(
-                        children: [
-                          Text(
-                            taskState.folderError!,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              color: Theme.of(context).colorScheme.error,
-                            ),
-                          ),
-                          TextButton(
-                            onPressed: () => context
-                                .read<TaskCubit>()
-                                .fetchFolders(forceRefresh: true),
-                            child: const Text('Retry'),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                if (taskState.isLoadingFolders && folders.isEmpty)
-                  const SliverToBoxAdapter(
-                    child: Padding(
-                      padding: EdgeInsets.all(20),
-                      child: Center(
-                        child: CircularProgressIndicator.adaptive(),
-                      ),
-                    ),
-                  )
-                else if (folders.isEmpty)
-                  const SliverToBoxAdapter(
-                    child: Padding(
-                      padding: EdgeInsets.fromLTRB(12, 12, 12, 4),
-                      child: Text('No folders yet. Create one with +.'),
-                    ),
-                  )
-                else
-                  SliverPadding(
-                    padding: const EdgeInsets.all(8.0),
-                    sliver: SliverGrid.count(
-                      crossAxisCount: 2,
-                      childAspectRatio: 3,
-                      crossAxisSpacing: 10,
-                      mainAxisSpacing: 10,
-                      children: folders.map((folder) {
-                        final item = _folder(folder);
-                        return IconTile(
-                          item: item,
-                          onTap: () => context.push(item.route),
-                          onLongPress: () => _renameFolder(folder),
-                        );
-                      }).toList(),
-                    ),
-                  ),
-                const SliverToBoxAdapter(child: AudioWidget()),
-                if (tasks.isEmpty)
-                  const SliverToBoxAdapter(
-                    child: Center(
-                      child: Padding(
-                        padding: EdgeInsets.all(20),
-                        child: Text('No notes yet. Tap + to write one.'),
-                      ),
-                    ),
-                  )
-                else
-                  SliverList(
-                    delegate: SliverChildBuilderDelegate(
-                      (context, index) => _buildTaskItem(context, tasks[index]),
-                      childCount: tasks.length,
-                    ),
-                  ),
+                _folders(state, folders),
+                _notes(tasks),
                 const SliverToBoxAdapter(child: SizedBox(height: 30)),
               ],
             ),
@@ -200,156 +94,178 @@ class _NotebookPageState extends State<NotebookPage> {
     );
   }
 
-  Widget _buildTaskItem(BuildContext context, Task task) {
-    final extension = task.displayTitle.split('.').last;
+  // Folders
 
+  Widget _folders(TaskState state, List<NotesFolder> folders) {
+    if (state.isLoadingFolders && folders.isEmpty) {
+      return const SliverToBoxAdapter(
+        child: Padding(
+          padding: EdgeInsets.all(20),
+          child: Center(child: CircularProgressIndicator.adaptive()),
+        ),
+      );
+    }
+
+    if (folders.isEmpty) {
+      return const SliverToBoxAdapter(
+        child: Padding(
+          padding: EdgeInsets.all(12),
+          child: Text('No folders yet. Create one with +.'),
+        ),
+      );
+    }
+
+    return SliverPadding(
+      padding: const EdgeInsets.all(8),
+      sliver: SliverGrid.count(
+        crossAxisCount: 2,
+        childAspectRatio: 3,
+        crossAxisSpacing: 10,
+        mainAxisSpacing: 10,
+        children: folders.map((folder) {
+          final item = CategoryItem(
+            icon: LucideIcons.folder,
+            text: folder.name,
+            route: '/notebook/folder/${folder.id}',
+          );
+
+          return IconTile(
+            item: item,
+            onTap: () => context.push(item.route),
+            onLongPress: () => _renameFolder(folder),
+          );
+        }).toList(),
+      ),
+    );
+  }
+
+  // Notes
+
+  Widget _notes(List<Task> tasks) {
+    if (tasks.isEmpty) {
+      return const SliverToBoxAdapter(
+        child: Padding(
+          padding: EdgeInsets.all(20),
+          child: Center(child: Text('No notes yet. Tap + to write one.')),
+        ),
+      );
+    }
+
+    return SliverList(
+      delegate: SliverChildBuilderDelegate(
+        (_, index) => _note(tasks[index]),
+        childCount: tasks.length,
+      ),
+    );
+  }
+
+  Widget _note(Task task) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
-        tileColor: Theme.of(context).colorScheme.surfaceContainerHighest,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        leading: Icon(getFileIcon(extension)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: BorderSide(
+            color: Theme.of(context).colorScheme.onSurface,
+            width: 2,
+          ),
+        ),
+        leading: const Icon(LucideIcons.asterisk),
         title: ScrollingText(
           text: task.displayTitle,
-          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w500),
+          style: const TextStyle(fontSize: 18),
         ),
-        onTap: () {
-          context.push('/notebook/note/${task.id}', extra: task);
-        },
-        onLongPress: () => _showTaskActions(task),
+        onTap: () => context.push('/notebook/note/${task.id}', extra: task),
       ),
     );
   }
 
+  // Actions
+
   Future<void> _createFolder() async {
     final name = await showNewFolderDialog(context);
-    if (name == null || !mounted) return;
-    try {
-      await context.read<TaskCubit>().createFolder(name);
-    } catch (error) {
-      if (!mounted) return;
-      _showMessage(error);
-    }
-  }
 
-  IconData getFileIcon(String extension) {
-    switch (extension.toLowerCase()) {
-      case 'pdf':
-        return LucideIcons.fileText;
-      case 'xls':
-      case 'xlsx':
-      case 'csv':
-        return LucideIcons.table2;
-      case 'ppt':
-      case 'pptx':
-        return LucideIcons.presentation;
-      default:
-        return LucideIcons.asterisk;
-    }
+    if (!mounted || name == null) return;
+
+    await _run(() => cubit.createFolder(name));
   }
 
   Future<void> _renameFolder(NotesFolder folder) async {
     final name = await showRenameFolderDialog(context, folder.name);
+
     if (!mounted || name == null || name == folder.name) return;
 
+    await _run(() => cubit.renameFolder(folder.id, name));
+  }
+
+  Future<void> _run(Future<void> Function() action) async {
     try {
-      await context.read<TaskCubit>().renameFolder(folder.id, name);
-    } catch (error) {
+      await action();
+    } catch (e) {
       if (!mounted) return;
-      _showMessage(error);
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))),
+      );
     }
   }
 
-  Future<void> _showTaskActions(Task task) async {
-    final move = await showModalBottomSheet<bool>(
-      context: context,
-      builder: (sheetContext) => SafeArea(
-        child: ListTile(
-          leading: const Icon(Icons.drive_file_move_outlined),
-          title: const Text('Move to folder'),
-          onTap: () => Navigator.pop(sheetContext, true),
-        ),
-      ),
-    );
-    if (move != true || !mounted) return;
-    await _moveTask(task);
-  }
+  // Messages
 
-  Future<void> _moveTask(Task task) async {
-    final cubit = context.read<TaskCubit>();
-    final folderId = await showDialog<int>(
-      context: context,
-      builder: (dialogContext) => SimpleDialog(
-        title: const Text('Move note to folder'),
+  Widget _error(String error) {
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          if (task.folderId != null)
-            SimpleDialogOption(
-              onPressed: () => Navigator.pop(dialogContext, -1),
-              child: const Text('Remove from folder'),
-            ),
-          ...cubit.state.folders.map(
-            (folder) => SimpleDialogOption(
-              onPressed: () => Navigator.pop(dialogContext, folder.id),
-              child: Text(folder.name),
-            ),
-          ),
+          Text(error),
+          TextButton(onPressed: cubit.refreshTasks, child: const Text('Retry')),
         ],
       ),
     );
-    if (folderId == null || !mounted) return;
-
-    try {
-      await cubit.moveTaskToFolder(task.id, folderId == -1 ? null : folderId);
-    } catch (error) {
-      if (!mounted) return;
-      _showMessage(error);
-    }
   }
 
-  Future<void> _refresh() async {
-    final cubit = context.read<TaskCubit>();
-    await Future.wait([
-      cubit.refreshTasks(),
-      cubit.fetchFolders(forceRefresh: true),
-    ]);
-  }
-
-  void _showMessage(Object error) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(error.toString().replaceFirst('Exception: ', ''))),
+  Widget _message(String message, {VoidCallback? retry}) {
+    return SliverToBoxAdapter(
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          children: [
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            ),
+            if (retry != null)
+              TextButton(onPressed: retry, child: const Text('Retry')),
+          ],
+        ),
+      ),
     );
   }
 }
 
-/// Placeholder tiles shown while the first list of notes loads.
+// Loading placeholder
+
 class _NotesSkeleton extends StatelessWidget {
   const _NotesSkeleton();
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
+    final colors = Theme.of(context).colorScheme;
 
-    return Semantics(
-      label: 'Loading notes',
-      child: Shimmer.fromColors(
-        baseColor: colorScheme.surfaceContainerHighest,
-        highlightColor: colorScheme.surfaceContainerLow,
-        child: ListView.builder(
-          physics: const NeverScrollableScrollPhysics(),
-          padding: const EdgeInsets.symmetric(vertical: 12),
-          itemCount: 6,
-          itemBuilder: (_, _) => const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-            child: SizedBox(
-              height: 68,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.all(Radius.circular(20)),
-                ),
-              ),
-            ),
+    return Shimmer.fromColors(
+      baseColor: colors.surfaceContainerHighest,
+      highlightColor: colors.surfaceContainerLow,
+      child: ListView.builder(
+        itemCount: 6,
+        padding: const EdgeInsets.all(12),
+        itemBuilder: (_, _) => Container(
+          height: 68,
+          margin: const EdgeInsets.only(bottom: 10),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(20),
           ),
         ),
       ),

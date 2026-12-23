@@ -8,7 +8,6 @@ import 'package:milo/features/notes/widgets/blocks/image.dart';
 import 'package:milo/features/notes/widgets/blocks/list.dart';
 import 'package:milo/features/notes/widgets/blocks/paragraph.dart';
 import 'package:milo/features/notes/widgets/blocks/unsupported.dart';
-
 export 'package:milo/features/notes/widgets/blocks/image.dart';
 
 /// Renders a list of Editor.js blocks by picking one widget per block type.

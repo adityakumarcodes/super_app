@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_contacts/flutter_contacts.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:milo/app/routes.dart';
 import 'package:milo/features/chat/cubit/chat_cubit.dart';
@@ -70,7 +71,11 @@ class _ContactPickerPageState extends State<ContactPickerPage>
       }
 
       final contacts = await FlutterContacts.getAll(
-        properties: {ContactProperty.name, ContactProperty.phone},
+        properties: {
+          ContactProperty.name,
+          ContactProperty.phone,
+          ContactProperty.photoThumbnail,
+        },
       );
       contacts.removeWhere((contact) => _phoneNumber(contact).isEmpty);
       contacts.sort(
@@ -156,21 +161,48 @@ class _ContactPickerPageState extends State<ContactPickerPage>
           ? const Center(child: Text('No contacts with phone numbers found.'))
           : Column(
               children: [
+                // Padding(
+                //   padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                //   child: TextField(
+                //     controller: _searchController,
+                //     decoration: InputDecoration(
+                //       hintText: 'Search contacts',
+                //       prefixIcon: const Icon(Icons.search),
+                //       suffixIcon: _searchController.text.isEmpty
+                //           ? null
+                //           : IconButton(
+                //               onPressed: _searchController.clear,
+                //               icon: const Icon(Icons.clear),
+                //               tooltip: 'Clear search',
+                //             ),
+                //       border: const OutlineInputBorder(),
+                //     ),
+                //   ),
+                // ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
                   child: TextField(
                     controller: _searchController,
+                    // onChanged: cubit.setSearchQuery,
                     decoration: InputDecoration(
                       hintText: 'Search contacts',
-                      prefixIcon: const Icon(Icons.search),
+                      prefixIcon: const Icon(LucideIcons.search, size: 20),
                       suffixIcon: _searchController.text.isEmpty
                           ? null
                           : IconButton(
-                              onPressed: _searchController.clear,
-                              icon: const Icon(Icons.clear),
                               tooltip: 'Clear search',
+                              icon: const Icon(LucideIcons.x, size: 18),
+                              onPressed: _searchController.clear,
                             ),
-                      border: const OutlineInputBorder(),
+                      filled: true,
+                      fillColor: Theme.of(context)
+                          .colorScheme
+                          .surfaceContainerHighest,
+                      contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(24),
+                        borderSide: BorderSide.none,
+                      ),
                     ),
                   ),
                 ),
@@ -184,9 +216,15 @@ class _ContactPickerPageState extends State<ContactPickerPage>
                           itemBuilder: (context, index) {
                             final contact = filteredContacts[index];
                             final name = _contactName(contact);
+                            final photoBytes = contact.photo?.thumbnail;
                             return ListTile(
                               leading: CircleAvatar(
-                                child: Text(_initial(name)),
+                                backgroundImage: photoBytes != null
+                                    ? MemoryImage(photoBytes)
+                                    : null,
+                                child: photoBytes == null
+                                    ? Text(contact.displayName?[0] ?? '?')
+                                    : null,
                               ),
                               title: Text(name),
                               subtitle: Text(_phoneNumber(contact)),
@@ -250,12 +288,5 @@ class _ContactPickerPageState extends State<ContactPickerPage>
         ),
       ),
     );
-  }
-
-  String _initial(String name) {
-    final trimmedName = name.trim();
-    return trimmedName.isEmpty
-        ? '?'
-        : String.fromCharCode(trimmedName.runes.first).toUpperCase();
   }
 }

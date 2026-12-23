@@ -96,7 +96,7 @@ class _ShopPageState extends State<ShopPage>
         : _filteredProducts;
 
     return Scaffold(
-      appBar: const MyAppBar(title: 'Shop'),
+      appBar: const MyAppBar(title: Text('Shop')),
       floatingActionButton: FloatingActionButton(
         tooltip: 'Cart',
         onPressed: _openCart,

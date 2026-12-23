@@ -1,3 +1,5 @@
+// ignore_for_file: unused_local_variable
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -12,8 +14,8 @@ import 'package:milo/features/chat/widgets/chat_input_bar.dart';
 import 'package:milo/features/chat/widgets/chat_message_bubble.dart';
 import 'package:milo/features/chat/widgets/circular_icon_button.dart';
 import 'package:milo/features/chat/widgets/message_actions_sheet.dart';
-import 'package:milo/features/chat/widgets/profile_photo_viewer.dart';
-import 'package:milo/features/chat/widgets/typing_indicator.dart';
+import 'package:milo/features/chat/widgets/profile_pic_viewer.dart';
+import 'package:milo/shared/widgets/my_app_bar.dart';
 import 'package:milo/shared/widgets/profile_image.dart';
 
 /// Thread view supporting direct and group chats, reply-to quotes, reactions,
@@ -98,9 +100,6 @@ class _ChatDetailsState extends State<ChatDetails> {
       ('Audio', LucideIcons.headphones),
       ('Location', LucideIcons.pin),
       ('Contact', LucideIcons.user),
-      ('Block', LucideIcons.ban),
-      ('Delete chat', LucideIcons.trash2),
-      ('Report', LucideIcons.thumbsDown),
     ];
 
     M3EBottomSheet.show<void>(
@@ -128,25 +127,6 @@ class _ChatDetailsState extends State<ChatDetails> {
             ),
           ),
         ),
-      ),
-    );
-  }
-
-  void _showProfilePhoto(ChatUsers user, String? imageUrl) {
-    final heroTag = 'chat-profile-${user.imageURL}';
-    Navigator.of(context, rootNavigator: true).push(
-      PageRouteBuilder<void>(
-        opaque: false,
-        barrierColor: Colors.black,
-        transitionDuration: const Duration(milliseconds: 300),
-        pageBuilder: (context, animation, secondaryAnimation) =>
-            ProfilePhotoViewer(
-              imageURL: imageUrl ?? '',
-              name: user.name,
-              heroTag: heroTag,
-            ),
-        transitionsBuilder: (context, animation, secondaryAnimation, child) =>
-            FadeTransition(opacity: animation, child: child),
       ),
     );
   }
@@ -180,13 +160,7 @@ class _ChatDetailsState extends State<ChatDetails> {
 
         return Scaffold(
           resizeToAvoidBottomInset: true,
-          appBar: AppBar(
-            elevation: 2,
-            shape: Border(
-              bottom: BorderSide(color: colorScheme.outlineVariant, width: 1.5),
-            ),
-            automaticallyImplyLeading: !widget.embedded,
-            leading: widget.embedded ? null : const BackButton(),
+          appBar: MyAppBar(
             title: InkWell(
               borderRadius: BorderRadius.circular(12),
               onTap: () => context.push(AppRoutes.chatInfo(conv.id)),
@@ -200,42 +174,22 @@ class _ChatDetailsState extends State<ChatDetails> {
                     title: title,
                   ),
                   const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: GoogleFonts.poppins(fontSize: 17),
-                        ),
-                        Text(
-                          conv.isGroup
-                              ? '${conv.memberIds.length} members'
-                              : (peer?.phoneNumber ??
-                                    _presenceLabel(peer?.presence)),
-                          style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(color: colorScheme.onSurfaceVariant),
-                        ),
-                      ],
-                    ),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.poppins(fontSize: 17),
+                      ),
+                    ],
                   ),
                 ],
               ),
             ),
             actions: [
-              IconButton(
-                onPressed: () => _showComingSoon('Video call'),
-                icon: const Icon(LucideIcons.video),
-                tooltip: 'Video call',
-              ),
-              IconButton(
-                onPressed: () => _showComingSoon('Voice call'),
-                icon: const Icon(LucideIcons.phone),
-                tooltip: 'Voice call',
-              ),
               IconButton(
                 onPressed: () => context.push(AppRoutes.chatInfo(conv.id)),
                 icon: const Icon(LucideIcons.info),
@@ -271,8 +225,6 @@ class _ChatDetailsState extends State<ChatDetails> {
                           return Column(
                             key: ValueKey(message.id),
                             children: [
-                              if (showDateSeparator)
-                                _DateSeparator(date: message.sentAt),
                               if (message.isSystem)
                                 _SystemEventPill(text: message.messageContent)
                               else
@@ -291,16 +243,6 @@ class _ChatDetailsState extends State<ChatDetails> {
                         },
                       ),
               ),
-              TypingIndicator(typingUsers: typingUsers),
-              if (state.replyingTo case final replyTarget?)
-                _ReplyBanner(
-                  author: replyTarget.isSender
-                      ? 'You'
-                      : (state.usersById[replyTarget.senderId]?.name ??
-                            'Message'),
-                  text: replyTarget.messageContent,
-                  onCancel: () => cubit.setReplyingTo(null),
-                ),
               ChatInputBar(
                 controller: _messageController,
                 onSend: () => _handleSend(conv.id),
@@ -346,7 +288,7 @@ class _ChatDetailsState extends State<ChatDetails> {
           )
         else
           GestureDetector(
-            onTap: () => _showProfilePhoto(peer, profileImageUrl),
+            onTap: () => showProfilePreview(context, peer),
             child: Hero(
               tag: 'chat-profile-${peer.imageURL}',
               child: ClipOval(
@@ -437,12 +379,6 @@ class _ChatDetailsState extends State<ChatDetails> {
     );
   }
 
-  String _presenceLabel(Presence? presence) => switch (presence) {
-    Presence.online => 'Online',
-    Presence.away => 'Away',
-    Presence.offline || null => 'Offline',
-  };
-
   bool _isSameDay(DateTime a, DateTime b) =>
       a.year == b.year && a.month == b.month && a.day == b.day;
 
@@ -451,42 +387,6 @@ class _ChatDetailsState extends State<ChatDetails> {
     return trimmedName.isEmpty
         ? '?'
         : String.fromCharCode(trimmedName.runes.first).toUpperCase();
-  }
-}
-
-class _DateSeparator extends StatelessWidget {
-  const _DateSeparator({required this.date});
-
-  final DateTime date;
-
-  @override
-  Widget build(BuildContext context) {
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    final target = DateTime(date.year, date.month, date.day);
-    final diff = today.difference(target).inDays;
-    final label = switch (diff) {
-      0 => 'Today',
-      1 => 'Yesterday',
-      _ => DateFormat('d MMM').format(date),
-    };
-
-    final colorScheme = Theme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 12),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-        decoration: BoxDecoration(
-          color: colorScheme.surfaceContainerHigh,
-          borderRadius: BorderRadius.circular(999),
-        ),
-        child: Text(
-          label,
-          style: Theme.of(context).textTheme.labelSmall
-              ?.copyWith(color: colorScheme.onSurfaceVariant),
-        ),
-      ),
-    );
   }
 }
 
@@ -507,62 +407,6 @@ class _SystemEventPill extends StatelessWidget {
           color: colorScheme.onSurfaceVariant,
           fontStyle: FontStyle.italic,
         ),
-      ),
-    );
-  }
-}
-
-class _ReplyBanner extends StatelessWidget {
-  const _ReplyBanner({
-    required this.author,
-    required this.text,
-    required this.onCancel,
-  });
-
-  final String author;
-  final String text;
-  final VoidCallback onCancel;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    return Container(
-      margin: const EdgeInsets.fromLTRB(12, 4, 12, 0),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: colorScheme.surfaceContainerHigh,
-        borderRadius: BorderRadius.circular(16),
-        border: Border(left: BorderSide(color: colorScheme.primary, width: 3)),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Replying to $author',
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: colorScheme.primary,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                Text(
-                  text,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-              ],
-            ),
-          ),
-          IconButton(
-            tooltip: 'Cancel reply',
-            visualDensity: VisualDensity.compact,
-            icon: const Icon(LucideIcons.x, size: 18),
-            onPressed: onCancel,
-          ),
-        ],
       ),
     );
   }

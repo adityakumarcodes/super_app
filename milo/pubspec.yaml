@@ -48,7 +48,6 @@ dependencies:
   material_3_expressive: ^1.2.3
   material_ui: ^1.13.0
   flutter_contacts: ^2.6.4
-  audioplayers: ^6.8.1
 
 dev_dependencies:
   flutter_test:
