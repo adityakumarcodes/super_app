@@ -59,18 +59,8 @@ GoRouter createAppRouter(AuthCubit authCubit) {
         builder: (context, state) => const LoginScreen(),
       ),
       StatefulShellRoute.indexedStack(
-        builder: (context, state, navigationShell) {
-          final showNavigationBar =
-              context.select((NavigationCubit cubit) => cubit.state.view) ==
-              NavigationView.navbar;
-
-          return Scaffold(
-            body: navigationShell,
-            bottomNavigationBar: showNavigationBar
-                ? AppBottomNavigation(navigationShell: navigationShell)
-                : null,
-          );
-        },
+        builder: (context, state, navigationShell) =>
+            _AppShell(navigationShell: navigationShell),
         branches: [
           StatefulShellBranch(
             routes: [
@@ -262,4 +252,66 @@ GoRouter createAppRouter(AuthCubit authCubit) {
       ),
     ],
   );
+}
+
+class _AppShell extends StatefulWidget {
+  const _AppShell({required this.navigationShell});
+
+  final StatefulNavigationShell navigationShell;
+
+  @override
+  State<_AppShell> createState() => _AppShellState();
+}
+
+class _AppShellState extends State<_AppShell> {
+  final List<int> _history = [NavigationTab.home.index];
+  bool _isPopping = false;
+
+  @override
+  void didUpdateWidget(covariant _AppShell oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final current = widget.navigationShell.currentIndex;
+
+    if (_isPopping) {
+      _isPopping = false;
+      return;
+    }
+
+    if (current == NavigationTab.home.index) {
+      _history
+        ..clear()
+        ..add(NavigationTab.home.index);
+    } else if (_history.isEmpty || _history.last != current) {
+      _history.remove(current);
+      _history.add(current);
+    }
+  }
+
+  void _handleBack() {
+    if (_history.length <= 1) return;
+    _isPopping = true;
+    _history.removeLast();
+    widget.navigationShell.goBranch(_history.last);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final showNavigationBar =
+        context.select((NavigationCubit cubit) => cubit.state.view) ==
+        NavigationView.navbar;
+    final canExit = _history.length <= 1;
+
+    return PopScope(
+      canPop: canExit,
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop) _handleBack();
+      },
+      child: Scaffold(
+        body: widget.navigationShell,
+        bottomNavigationBar: showNavigationBar
+            ? AppBottomNavigation(navigationShell: widget.navigationShell)
+            : null,
+      ),
+    );
+  }
 }

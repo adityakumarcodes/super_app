@@ -7,36 +7,7 @@
 
 ## Architecture
 
-- **Aloha** (NestJS backend)
-  - NestJS with Prisma ORM.
-  - Better Auth for authentication, integrated with NestJS using `@thallesp/nestjs-better-auth`.
-  - Supabase PostgreSQL for database storage.
-  - Notes remain in `notes_page` and `notes_block`; user-owned folders are
-    stored in `notes_folder` and referenced by an optional `folderId`.
-  - Deleted notes and blocks are retained with `status = 'D'`; active rows
-    use `status = 'A'`.
-  - Supabase Storage for file and image storage.
-  - Environment variables managed through `@nestjs/config`.
-    - DATABASE_URL=?
-    - DIRECT_URL=?
-    - SUPABASE_URL=?
-    - SUPABASE_SECRET_KEY=?
-    - BETTER_AUTH_SECRET=?
-    - BETTER_AUTH_URL=frontend_url
-    - BACKEND_PORT=3000
-    - FRONTEND_PORT=5173
-    - RESEND_API_KEY=?
-
-- **Belle** (Web frontend)
-  - Vite + React (TSX) app in `belle/`
-  - Communicates with Aloha through its API.
-  - Uses `VITE_`-prefixed environment variables.
-    - VITE_FRONTEND_PORT=5173
-    - VITE_BACKEND_PORT=3000
-
-- **Milo** (Mobile application)
-  - Built with Flutter.
-  - Communicates with Aloha through its API.
+![1](images/high-level.png)
 
 ## Roadmap
 
@@ -68,18 +39,19 @@ pnpm web
 Start mobile:
 
 ```bash
-adb connect <ip> && dart format lib && flutter run \
-  --dart-define=API_BASE_URL=http://192.168.1.11:3000/api
+adb connect <ip> && dart format lib && flutter run --dart-define=API_BASE_URL=http://192.168.1.11:3000/api
 ```
-
-Chat profile photos load directly from the public Supabase Storage `superapp`
-bucket's `profiles` folder (`userImage1.png` through `userImage8.png`).
 
 Optional: Build a production APK and install it with one command
 
 ```bash
-flutter build apk --release &&
-adb install -r build/app/outputs/flutter-apk/app-release.apk
+flutter build apk --release && adb install -r build/app/outputs/flutter-apk/app-release.apk
+```
+
+Launch Widgetbook in Flutter Web:
+
+```bash
+cd milo && flutter run -t lib/widgetbook.dart
 ```
 
 ## Screenshots

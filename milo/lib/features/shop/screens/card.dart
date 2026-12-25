@@ -1,12 +1,13 @@
 part of 'shop_screen.dart';
 
-class _ProductCard extends StatelessWidget {
+class ShopProductCard extends StatelessWidget {
   final ShopProduct product;
   final bool isWishlisted;
   final VoidCallback onTap;
   final VoidCallback onWishlistTap;
 
-  const _ProductCard({
+  const ShopProductCard({
+    super.key,
     required this.product,
     required this.isWishlisted,
     required this.onTap,
@@ -32,7 +33,7 @@ class _ProductCard extends StatelessWidget {
                     color: colorScheme.surfaceContainerLow,
                     child: Padding(
                       padding: const EdgeInsets.only(bottom: 12),
-                      child: _ProductImage(
+                      child: ShopProductImage(
                         url: product.image,
                         fit: BoxFit.contain,
                       ),

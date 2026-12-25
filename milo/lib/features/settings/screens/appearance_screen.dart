@@ -1,19 +1,14 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:milo/core/theme/app_theme.dart';
 import 'package:milo/features/settings/cubit/navigation_cubit.dart';
 import 'package:milo/features/settings/cubit/theme_cubit.dart';
 
 class AppearancePage extends StatelessWidget {
   const AppearancePage({super.key});
 
-  static const List<Color> accentColors = [
-    Colors.deepPurple,
-    Colors.blue,
-    Colors.green,
-    Colors.orange,
-    Colors.red,
-  ];
+  static const List<Color> accentColors = AppTheme.accentColors;
 
   @override
   Widget build(BuildContext context) {

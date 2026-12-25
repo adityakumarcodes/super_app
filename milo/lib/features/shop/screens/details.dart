@@ -46,7 +46,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
             child: Card(
               clipBehavior: Clip.antiAlias,
               color: colorScheme.surfaceContainerLow,
-              child: _ProductImage(
+              child: ShopProductImage(
                 url: product.image,
                 fit: BoxFit.contain,
                 padding: const EdgeInsets.all(20),

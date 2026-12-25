@@ -1,8 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:milo/app/routes.dart';
+import 'package:milo/core/theme/app_theme.dart';
 import 'package:milo/features/settings/cubit/theme_cubit.dart';
 
 /// Root widget configuring Material 3 theming and [GoRouter].
@@ -17,18 +17,8 @@ class MyApp extends StatelessWidget {
     return MaterialApp.router(
       debugShowCheckedModeBanner: false,
       title: 'Milo',
-      theme: ThemeData(
-        useMaterial3: true,
-        colorSchemeSeed: themeState.color,
-        brightness: Brightness.light,
-        fontFamily: GoogleFonts.poppins().fontFamily,
-      ),
-      darkTheme: ThemeData(
-        useMaterial3: true,
-        colorSchemeSeed: themeState.color,
-        brightness: Brightness.dark,
-        fontFamily: GoogleFonts.poppins().fontFamily,
-      ),
+      theme: AppTheme.light(themeState.color),
+      darkTheme: AppTheme.dark(themeState.color),
       themeMode: themeState.mode,
       routerConfig: router,
     );

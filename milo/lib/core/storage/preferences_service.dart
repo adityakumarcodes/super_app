@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:milo/core/theme/app_theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class PreferencesService {
@@ -16,8 +17,10 @@ class PreferencesService {
     return PreferencesService(await SharedPreferences.getInstance());
   }
 
-  Color get accentColor =>
-      Color(_preferences.getInt(_accentColorKey) ?? Colors.orange.toARGB32());
+  Color get accentColor => Color(
+    _preferences.getInt(_accentColorKey) ??
+        AppTheme.defaultSeedColor.toARGB32(),
+  );
 
   String? get savedThemeMode => _preferences.getString(_themeModeKey);
 

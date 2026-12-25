@@ -48,6 +48,7 @@ dependencies:
   material_3_expressive: ^1.2.3
   material_ui: ^1.13.0
   flutter_contacts: ^2.6.4
+  widgetbook: ^3.25.0
 
 dev_dependencies:
   flutter_test:

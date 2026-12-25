@@ -1,6 +1,5 @@
 part of 'shop_screen.dart';
 
-const Color _ink = Color(0xFF2F2D2D);
 const Color _muted = Color(0xFF77716C);
 
 class ShopProduct {

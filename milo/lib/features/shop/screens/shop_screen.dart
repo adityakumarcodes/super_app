@@ -179,7 +179,7 @@ class _ShopPageState extends State<ShopPage>
 
             if (products.isEmpty)
               SliverToBoxAdapter(
-                child: _EmptyState(
+                child: ShopEmptyState(
                   icon: _showingWishlist
                       ? LucideIcons.heart
                       : LucideIcons.searchX,
@@ -195,7 +195,7 @@ class _ShopPageState extends State<ShopPage>
                 sliver: SliverGrid(
                   delegate: SliverChildBuilderDelegate((context, index) {
                     final product = products[index];
-                    return _ProductCard(
+                    return ShopProductCard(
                       product: product,
                       isWishlisted: wishlist.contains(product.id),
                       onTap: () => _openProduct(product),

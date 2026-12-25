@@ -29,7 +29,7 @@ class CartScreen extends StatelessWidget {
         shape: const Border(bottom: BorderSide(color: Colors.black, width: 2)),
       ),
       body: items.isEmpty
-          ? const _EmptyState(
+          ? const ShopEmptyState(
               icon: LucideIcons.shoppingBag,
               message: 'Find something good in the shop.',
             )
@@ -59,7 +59,7 @@ class CartScreen extends StatelessWidget {
                                 height: 82,
                                 color: colorScheme.surfaceContainerHighest,
                                 padding: const EdgeInsets.all(5),
-                                child: _ProductImage(
+                                child: ShopProductImage(
                                   url: product.image,
                                   fit: BoxFit.contain,
                                 ),
@@ -88,7 +88,7 @@ class CartScreen extends StatelessWidget {
                                     ),
                                   ),
                                   const SizedBox(height: 7),
-                                  _QuantityStepper(
+                                  QuantityStepper(
                                     quantity: quantity,
                                     onChanged: (value) => shopCubit.setQuantity(
                                       product.id,

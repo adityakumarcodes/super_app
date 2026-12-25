@@ -1,10 +1,14 @@
 part of 'shop_screen.dart';
 
-class _QuantityStepper extends StatelessWidget {
+class QuantityStepper extends StatelessWidget {
   final int quantity;
   final ValueChanged<int> onChanged;
 
-  const _QuantityStepper({required this.quantity, required this.onChanged});
+  const QuantityStepper({
+    super.key,
+    required this.quantity,
+    required this.onChanged,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -30,8 +34,8 @@ class _QuantityStepper extends StatelessWidget {
             child: Text(
               '$quantity',
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: _ink,
+              style: TextStyle(
+                color: colorScheme.onSurface,
                 fontWeight: FontWeight.w700,
                 fontSize: 13,
               ),
@@ -49,13 +53,14 @@ class _QuantityStepper extends StatelessWidget {
   }
 }
 
-class _ProductImage extends StatelessWidget {
+class ShopProductImage extends StatelessWidget {
   final String url;
   final BoxFit fit;
   final EdgeInsetsGeometry padding;
   final double iconSize;
 
-  const _ProductImage({
+  const ShopProductImage({
+    super.key,
     required this.url,
     required this.fit,
     this.padding = EdgeInsets.zero,
@@ -89,12 +94,17 @@ class _ProductImage extends StatelessWidget {
   }
 }
 
-class _EmptyState extends StatelessWidget {
+class ShopEmptyState extends StatelessWidget {
   final IconData icon;
   final String? title;
   final String message;
 
-  const _EmptyState({required this.icon, required this.message, this.title});
+  const ShopEmptyState({
+    super.key,
+    required this.icon,
+    required this.message,
+    this.title,
+  });
 
   @override
   Widget build(BuildContext context) {
