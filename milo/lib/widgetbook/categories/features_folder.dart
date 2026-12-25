@@ -217,8 +217,7 @@ WidgetbookFolder _buildChatFeature() {
             builder: (context) {
               final message = context.knobs.string(
                 label: 'Message',
-                initialValue:
-                    'Theme tokens and dark mode contrast look great across all screens!',
+                initialValue: 'Theme tokens and dark mode contrast look great across all screens!',
               );
               final isSender = context.knobs.boolean(
                 label: 'Is Sender',
@@ -516,8 +515,7 @@ WidgetbookFolder _buildNotesFeature() {
                 builder: (context) {
                   final text = context.knobs.string(
                     label: 'Text',
-                    initialValue:
-                        'Clean typography and generous line height keep long-form notes effortless to scan.',
+                    initialValue: 'Clean typography and generous line height keep long-form notes effortless to scan.',
                   );
                   return StoryCanvas(
                     child: ConstrainedBox(
@@ -537,8 +535,7 @@ WidgetbookFolder _buildNotesFeature() {
                 builder: (context) {
                   final text = context.knobs.string(
                     label: 'Text',
-                    initialValue:
-                        'Changes to AppTheme automatically propagate to both Milo and Widgetbook.',
+                    initialValue: 'Changes to AppTheme automatically propagate to both Milo and Widgetbook.',
                   );
                   return StoryCanvas(
                     child: ConstrainedBox(
@@ -606,7 +603,10 @@ WidgetbookFolder _buildNotesFeature() {
                               {'content': 'Poppins typography', 'items': []},
                             ],
                           },
-                          {'content': 'Modular Widgetbook stories', 'items': []},
+                          {
+                            'content': 'Modular Widgetbook stories',
+                            'items': [],
+                          },
                         ],
                       ),
                     ),
@@ -645,8 +645,7 @@ WidgetbookFolder _buildNotesFeature() {
                     child: SizedBox(
                       width: 280,
                       child: ImageWidget(
-                        imageUrl:
-                            'https://images.unsplash.com/photo-1536147116438-62679a5e01f2?auto=format&fit=crop&q=50&w=600',
+                        imageUrl: 'https://images.unsplash.com/photo-1536147116438-62679a5e01f2?auto=format&fit=crop&q=50&w=600',
                         caption: caption,
                         borderRadius: radius,
                       ),
@@ -729,7 +728,8 @@ WidgetbookFolder _buildShopFeature() {
                       category: sample.category,
                     ),
                     isWishlisted: isWishlisted,
-                    onTap: () => showWidgetbookFeedback(context, 'Opened $name'),
+                    onTap: () =>
+                        showWidgetbookFeedback(context, 'Opened $name'),
                     onWishlistTap: () =>
                         showWidgetbookFeedback(context, 'Toggled wishlist'),
                   ),
@@ -894,7 +894,9 @@ class _OtpPreviewState extends State<_OtpPreview> {
     _controllers = List.generate(
       OtpScreen.length,
       (index) => TextEditingController(
-        text: index < widget.initialCode.length ? widget.initialCode[index] : '',
+        text: index < widget.initialCode.length
+            ? widget.initialCode[index]
+            : '',
       ),
     );
     _focusNodes = List.generate(OtpScreen.length, (_) => FocusNode());
@@ -1055,8 +1057,7 @@ class _NoteFormatPreview extends StatefulWidget {
 
 class _NoteFormatPreviewState extends State<_NoteFormatPreview> {
   final _controller = TextEditingController(
-    text:
-        '# Sprint Checklist\nReview Widgetbook stories\nVerify dark mode contrast',
+    text: '# Sprint Checklist\nReview Widgetbook stories\nVerify dark mode contrast',
   );
 
   @override

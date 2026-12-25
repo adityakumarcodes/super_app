@@ -35,8 +35,10 @@ WidgetbookCategory buildNavigationCategory(PreferencesService preferences) {
                           IconButton(
                             tooltip: 'Search',
                             icon: const Icon(LucideIcons.search),
-                            onPressed: () =>
-                                showWidgetbookFeedback(context, 'Search tapped'),
+                            onPressed: () => showWidgetbookFeedback(
+                              context,
+                              'Search tapped',
+                            ),
                           ),
                           IconButton(
                             tooltip: 'Settings',

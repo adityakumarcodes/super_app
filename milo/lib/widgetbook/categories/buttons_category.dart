@@ -93,12 +93,13 @@ WidgetbookCategory buildButtonsCategory() {
           WidgetbookUseCase(
             name: 'Expandable Action Menu',
             builder: (context) {
-              final position = context.knobs.object.segmented<M3EFabMenuPosition>(
-                label: 'Position',
-                options: M3EFabMenuPosition.values,
-                initialOption: M3EFabMenuPosition.right,
-                labelBuilder: (value) => value.name,
-              );
+              final position = context.knobs.object
+                  .segmented<M3EFabMenuPosition>(
+                    label: 'Position',
+                    options: M3EFabMenuPosition.values,
+                    initialOption: M3EFabMenuPosition.right,
+                    labelBuilder: (value) => value.name,
+                  );
               final size = context.knobs.object.segmented<M3EFabSize>(
                 label: 'Size',
                 options: M3EFabSize.values,

@@ -14,7 +14,8 @@ abstract final class WidgetbookSampleData {
   static const List<WordEntry> words = [
     WordEntry(
       word: 'Serendipity',
-      meaning: 'Finding something valuable or delightful when not looking for it.',
+      meaning:
+          'Finding something valuable or delightful when not looking for it.',
     ),
     WordEntry(
       word: 'Ephemeral',
@@ -27,21 +28,13 @@ abstract final class WidgetbookSampleData {
   ];
 
   static const List<CategoryItem> categories = [
-    CategoryItem(
-      icon: LucideIcons.bookOpen,
-      text: 'Notes',
-      route: '/notebook',
-    ),
+    CategoryItem(icon: LucideIcons.bookOpen, text: 'Notes', route: '/notebook'),
     CategoryItem(
       icon: LucideIcons.messageCircleMore,
       text: 'Chat',
       route: '/chat',
     ),
-    CategoryItem(
-      icon: LucideIcons.store,
-      text: 'Shop',
-      route: '/shop',
-    ),
+    CategoryItem(icon: LucideIcons.store, text: 'Shop', route: '/shop'),
     CategoryItem(
       icon: LucideIcons.calendarDays,
       text: 'Weekly Planner & Schedule',
@@ -55,8 +48,7 @@ abstract final class WidgetbookSampleData {
       name: 'Maya Lin',
       location: 'San Francisco, US',
       messageText: 'Pushed the updated Material 3 tokens for review.',
-      imageURL:
-          'https://uxcwdevepphcndtpmdqn.supabase.co/storage/v1/object/public/superapp/profiles/userImage1.png',
+      imageURL: 'https://uxcwdevepphcndtpmdqn.supabase.co/storage/v1/object/public/superapp/profiles/userImage1.png',
       time: 'Now',
       role: 'Design Lead',
       presence: Presence.online,
@@ -66,8 +58,7 @@ abstract final class WidgetbookSampleData {
       name: 'Aarav Mehta',
       location: 'Bengaluru, IN',
       messageText: 'Can you verify the OTP flow on web?',
-      imageURL:
-          'https://uxcwdevepphcndtpmdqn.supabase.co/storage/v1/object/public/superapp/profiles/userImage2.png',
+      imageURL: 'https://uxcwdevepphcndtpmdqn.supabase.co/storage/v1/object/public/superapp/profiles/userImage2.png',
       time: '14m',
       role: 'Backend Engineer',
       presence: Presence.away,
@@ -102,8 +93,7 @@ abstract final class WidgetbookSampleData {
       id: 1,
       name: 'Organic Heirloom Tomatoes',
       price: 120,
-      image:
-          'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQF98Mn7lZ4k6tiAKFtFgwSwIbE8EmNWRzz3GBoSgoKzg&s=10',
+      image: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQF98Mn7lZ4k6tiAKFtFgwSwIbE8EmNWRzz3GBoSgoKzg&s=10',
       category: 'Grocery',
       weight: '500g',
       description:
@@ -113,8 +103,7 @@ abstract final class WidgetbookSampleData {
       id: 2,
       name: 'Fresh Cauliflower (Farm Picked)',
       price: 60,
-      image:
-          'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRhfsCEXWyMGbToNeedikewZCwoihZcU3MTnI8kcUALUg&s=10',
+      image: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRhfsCEXWyMGbToNeedikewZCwoihZcU3MTnI8kcUALUg&s=10',
       category: 'Grocery',
       weight: '1 piece',
       description: 'Crisp cauliflower ideal for roasting and everyday meals.',
@@ -129,15 +118,13 @@ abstract final class WidgetbookSampleData {
     {
       'type': 'paragraph',
       'data': {
-        'text':
-            'Milo shares Material 3 theme tokens across Home, Notes, Chat, and Shop while keeping each feature modular.',
+        'text': 'Milo shares Material 3 theme tokens across Home, Notes, Chat, and Shop while keeping each feature modular.',
       },
     },
     {
       'type': 'callout',
       'data': {
-        'text':
-            'Tip: Toggle Light and Dark themes in the Widgetbook toolbar to verify surface contrast.',
+        'text': 'Tip: Toggle Light and Dark themes in the Widgetbook toolbar to verify surface contrast.',
       },
     },
     {
@@ -184,8 +171,7 @@ abstract final class WidgetbookSampleData {
       'type': 'image',
       'data': {
         'file': {
-          'url':
-              'https://images.unsplash.com/photo-1536147116438-62679a5e01f2?auto=format&fit=crop&q=50&w=600',
+          'url': 'https://images.unsplash.com/photo-1536147116438-62679a5e01f2?auto=format&fit=crop&q=50&w=600',
         },
         'caption': 'Morning mist over the valley',
       },

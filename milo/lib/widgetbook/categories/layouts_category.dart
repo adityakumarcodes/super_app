@@ -85,8 +85,7 @@ WidgetbookCategory buildLayoutsCategory() {
             builder: (context) {
               final text = context.knobs.string(
                 label: 'Text',
-                initialValue:
-                    'Milo Super App · Notes, Chat, Calendar & Shop',
+                initialValue: 'Milo Super App · Notes, Chat, Calendar & Shop',
               );
               final boxWidth = context.knobs.double.slider(
                 label: 'Container Width',

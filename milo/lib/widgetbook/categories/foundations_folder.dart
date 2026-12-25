@@ -195,10 +195,7 @@ WidgetbookFolder buildFoundationsFolder() {
                     final value = values[index];
                     return Row(
                       children: [
-                        SizedBox(
-                          width: 64,
-                          child: Text('${value.toInt()} px'),
-                        ),
+                        SizedBox(width: 64, child: Text('${value.toInt()} px')),
                         Container(
                           width: value * 4,
                           height: 20,
