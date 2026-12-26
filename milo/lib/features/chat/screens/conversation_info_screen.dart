@@ -101,7 +101,7 @@ class ConversationInfoScreen extends StatelessWidget {
                 child: Column(
                   children: [
                     SwitchListTile(
-                      secondary: const Icon(LucideIcons.pin),
+                      secondary: const Icon(LucideIcons.flagTriangleRight),
                       title: const Text('Pin conversation'),
                       value: conv.isPinned,
                       onChanged: (_) => cubit.togglePin(conv.id),

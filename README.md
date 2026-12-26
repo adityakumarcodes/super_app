@@ -11,44 +11,47 @@
 
 ## Roadmap
 
-- ✅Darkmode
-- ✅Why authenticated user can see the login register routes
-- ✅Integrate milo
-- ✅Email OTP login.
-- ✅Migrate to Bloc state management
-- ✅delete image should delete from storage also
-- ✅Build apk automatically on any changes in the milo
-- ✅Notes CRUD
 - Update backend dependency
 - Prisma upgrade
 - Admin can control the user visible mini-apps.
-- Replace screenshot with figma url
 - Explore single env use
+
+### Notes
+1. **Rich Text Editor** – Create and format notes with text, headings, lists, and checklists.
+2. **Folders & Organization** – Organize notes using nested folders, favorites, and search.
+3. **Attachments & Media** – Add images, PDFs, and other files to notes.
+4. **Offline Sync** – Access notes offline and sync changes to the cloud.
+
+### Chat
+1. **Private & Group Chats** – Support one-to-one and group conversations.
+2. **Messaging Features** – Send text, images, files, and voice messages.
+3. **Chat Management** – Manage conversations, mute chats, and customize groups.
+4. **Real-time Communication** – Enable instant message delivery, read receipts, and online status.
 
 https://medium.com/@balajibal/super-apps-the-operating-system-of-everyday-life-38706471a94b
 https://github.com/itsmbaqer/mini-programs-guidelines
 
 ## Run the project
 
-Start frontend & backend (from repo root):
+Run Aloha & Belle:
 
 ```bash
 pnpm web
 ```
 
-Start mobile:
+Run Milo:
 
 ```bash
-adb connect <ip> && dart format lib && flutter run --dart-define=API_BASE_URL=http://192.168.1.11:3000/api
+flutter run --dart-define=API_BASE_URL=http://localhost:3000/api
 ```
 
-Optional: Build a production APK and install it with one command
+Optional: Build a production APK and install it
 
 ```bash
 flutter build apk --release && adb install -r build/app/outputs/flutter-apk/app-release.apk
 ```
 
-Launch Widgetbook in Flutter Web:
+Launch Widgetbook:
 
 ```bash
 cd milo && flutter run -t lib/widgetbook.dart

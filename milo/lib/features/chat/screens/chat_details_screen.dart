@@ -93,39 +93,16 @@ class _ChatDetailsState extends State<ChatDetails> {
   }
 
   void _showAttachmentSheet() {
-    final attachments = [
-      ('Files', LucideIcons.folder),
-      ('Camera', LucideIcons.camera),
-      ('Gallery', LucideIcons.image),
-      ('Audio', LucideIcons.headphones),
-      ('Location', LucideIcons.pin),
-      ('Contact', LucideIcons.user),
-    ];
-
     M3EBottomSheet.show<void>(
       context,
       builder: (sheetContext) => Material(
         type: MaterialType.transparency,
-        child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-            child: GridView.count(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              crossAxisCount: 3,
-              mainAxisSpacing: 16,
-              crossAxisSpacing: 16,
-              children: [
-                for (final (label, icon) in attachments)
-                  CircularIconButton(
-                    label: label,
-                    icon: icon,
-                    onPress: () =>
-                        Navigator.of(sheetContext, rootNavigator: true).pop(),
-                  ),
-              ],
-            ),
-          ),
+        child: _AttachmentOptionsSheet(
+          onSelected: (label) {
+            Navigator.of(sheetContext, rootNavigator: true).pop();
+
+            _showComingSoon(label);
+          },
         ),
       ),
     );
@@ -407,6 +384,117 @@ class _SystemEventPill extends StatelessWidget {
           color: colorScheme.onSurfaceVariant,
           fontStyle: FontStyle.italic,
         ),
+      ),
+    );
+  }
+}
+
+class _AttachmentOptionsSheet extends StatefulWidget {
+  const _AttachmentOptionsSheet({required this.onSelected});
+
+  final ValueChanged<String> onSelected;
+
+  @override
+  State<_AttachmentOptionsSheet> createState() =>
+      _AttachmentOptionsSheetState();
+}
+
+class _AttachmentOptionsSheetState extends State<_AttachmentOptionsSheet> {
+  final PageController _pageController = PageController();
+  int _currentPage = 0;
+
+  static const int _itemsPerPage = 6;
+
+  final List<(String, IconData)> _actions = [
+    ('Voice call', LucideIcons.phone),
+    ('Video call', LucideIcons.video),
+    ('Files', LucideIcons.files),
+    ('Camera', LucideIcons.camera),
+    ('Location', LucideIcons.mapPin),
+    ('Contact', LucideIcons.user),
+    ('Pay', LucideIcons.wallet),
+    ('Gallery', LucideIcons.images),
+    ('Audio', LucideIcons.headphones),
+  ];
+
+  int get _pageCount => (_actions.length / _itemsPerPage).ceil();
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox(
+            height: MediaQuery.of(context).size.height / 3,
+            child: PageView.builder(
+              controller: _pageController,
+              itemCount: _pageCount,
+              onPageChanged: (page) {
+                setState(() => _currentPage = page);
+              },
+              itemBuilder: (context, pageIndex) {
+                final start = pageIndex * _itemsPerPage;
+                final end = (start + _itemsPerPage).clamp(0, _actions.length);
+
+                return GridView.count(
+                  crossAxisCount: 3,
+                  mainAxisSpacing: 12,
+                  crossAxisSpacing: 12,
+                  physics: const NeverScrollableScrollPhysics(),
+                  children: [
+                    for (final (label, icon) in _actions.sublist(start, end))
+                      CircularIconButton(
+                        label: label,
+                        icon: icon,
+                        onPress: () => widget.onSelected(label),
+                      ),
+                  ],
+                );
+              },
+            ),
+          ),
+
+          if (_pageCount > 1) ...[
+            const SizedBox(height: 12),
+
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: List.generate(_pageCount, (index) {
+                final selected = _currentPage == index;
+
+                return GestureDetector(
+                  onTap: () {
+                    _pageController.animateToPage(
+                      index,
+                      duration: const Duration(milliseconds: 300),
+                      curve: Curves.easeInOut,
+                    );
+                  },
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 250),
+                    margin: const EdgeInsets.symmetric(horizontal: 4),
+                    height: 7,
+                    width: selected ? 20 : 7,
+                    decoration: BoxDecoration(
+                      color: selected ? colors.primary : colors.outlineVariant,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                );
+              }),
+            ),
+          ],
+        ],
       ),
     );
   }
