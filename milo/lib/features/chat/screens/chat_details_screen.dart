@@ -15,8 +15,8 @@ import 'package:milo/features/chat/widgets/chat_message_bubble.dart';
 import 'package:milo/features/chat/widgets/circular_icon_button.dart';
 import 'package:milo/features/chat/widgets/message_actions_sheet.dart';
 import 'package:milo/features/chat/widgets/profile_pic_viewer.dart';
-import 'package:milo/shared/widgets/my_app_bar.dart';
-import 'package:milo/shared/widgets/profile_image.dart';
+import 'package:milo/core/widgets/my_app_bar.dart';
+import 'package:milo/core/widgets/profile_image.dart';
 
 /// Thread view supporting direct and group chats, reply-to quotes, reactions,
 /// typing indicators, date separators, system events, and saved drafts.

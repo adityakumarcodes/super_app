@@ -3,7 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:milo/features/notes/widgets/new_folder_dialog.dart';
-import 'package:milo/shared/widgets/super_fab.dart';
+import 'package:milo/core/widgets/super_fab.dart';
 import 'package:milo/features/notes/data/task.dart';
 import 'package:milo/features/notes/cubit/task_cubit.dart';
 

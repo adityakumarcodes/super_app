@@ -4,6 +4,7 @@ import 'package:milo/core/storage/preferences_service.dart';
 
 class ThemeState {
   const ThemeState(this.color, this.mode);
+
   final Color color;
   final ThemeMode mode;
 }
@@ -14,20 +15,23 @@ class ThemeCubit extends Cubit<ThemeState> {
         ThemeState(
           _preferences.accentColor,
           ThemeMode.values.firstWhere(
-            (mode) => mode.name == _preferences.savedThemeMode,
+            (mode) => mode.name == _preferences.themeMode,
             orElse: () => ThemeMode.light,
           ),
         ),
       );
+
   final PreferencesService _preferences;
+
   Future<void> setThemeColor(Color color) async {
-    await _preferences.saveAccentColor(color);
+    await _preferences.setAccentColor(color);
     emit(ThemeState(color, state.mode));
   }
 
   Future<void> setThemeMode(ThemeMode mode) async {
     if (mode == state.mode) return;
-    await _preferences.saveThemeMode(mode.name);
+
+    await _preferences.setThemeMode(mode.name);
     emit(ThemeState(state.color, mode));
   }
 }

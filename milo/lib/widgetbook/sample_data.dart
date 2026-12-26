@@ -7,7 +7,7 @@ import 'package:milo/features/chat/data/chat_models.dart';
 import 'package:milo/features/home/data/word_entry.dart';
 import 'package:milo/features/home/data/word_repository.dart';
 import 'package:milo/features/shop/screens/shop_screen.dart';
-import 'package:milo/shared/widgets/icon_tile.dart';
+import 'package:milo/core/widgets/icon_tile.dart';
 
 /// Sample data and lightweight repository doubles used across Widgetbook stories.
 abstract final class WidgetbookSampleData {

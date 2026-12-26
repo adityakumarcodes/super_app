@@ -1,4 +1,4 @@
-import 'package:milo/shared/widgets/scrolling_text.dart';
+import 'package:milo/core/widgets/scrolling_text.dart';
 import 'package:material_ui/material_ui.dart';
 
 class CategoryItem {

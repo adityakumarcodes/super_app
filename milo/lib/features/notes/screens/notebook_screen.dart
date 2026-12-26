@@ -2,15 +2,15 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:milo/shared/widgets/my_app_bar.dart';
+import 'package:milo/core/widgets/my_app_bar.dart';
 import 'package:shimmer/shimmer.dart';
 
 import 'package:milo/features/notes/cubit/task_cubit.dart';
 import 'package:milo/features/notes/data/task.dart';
 import 'package:milo/features/notes/widgets/new_folder_dialog.dart';
-import 'package:milo/shared/widgets/icon_tile.dart';
-import 'package:milo/shared/widgets/scrolling_text.dart';
-import 'package:milo/shared/widgets/super_fab.dart';
+import 'package:milo/core/widgets/icon_tile.dart';
+import 'package:milo/core/widgets/scrolling_text.dart';
+import 'package:milo/core/widgets/super_fab.dart';
 
 class NotebookPage extends StatefulWidget {
   const NotebookPage({super.key});

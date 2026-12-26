@@ -57,5 +57,3 @@ cd milo && flutter run -t lib/widgetbook.dart
 ## Screenshots
 
 [View designs in Figma](https://www.figma.com/design/eiX1oGqpM6nwSStXc9DAKI/super_app?node-id=0-1&t=9jL8qlVwC9BJwii9-1)
-
-<!-- Render deploy trigger test -->

@@ -1,9 +1,9 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:milo/shared/widgets/action_button.dart';
-import 'package:milo/shared/widgets/fab.dart';
-import 'package:milo/shared/widgets/super_fab.dart';
+import 'package:milo/core/widgets/action_button.dart';
+import 'package:milo/core/widgets/fab.dart';
+import 'package:milo/core/widgets/super_fab.dart';
 import 'package:milo/widgetbook/sample_data.dart';
 import 'package:widgetbook/widgetbook.dart';
 

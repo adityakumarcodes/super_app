@@ -1,4 +1,4 @@
-import 'package:milo/shared/widgets/icon_tile.dart';
+import 'package:milo/core/widgets/icon_tile.dart';
 import 'package:milo/features/home/widgets/word_of_the_day.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';

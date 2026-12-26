@@ -5,8 +5,8 @@ import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:milo/features/chat/cubit/chat_cubit.dart';
 import 'package:milo/features/chat/data/chat_models.dart';
-import 'package:milo/shared/widgets/my_app_bar.dart';
-import 'package:milo/shared/widgets/profile_image.dart';
+import 'package:milo/core/widgets/my_app_bar.dart';
+import 'package:milo/core/widgets/profile_image.dart';
 
 class ConversationInfoScreen extends StatelessWidget {
   const ConversationInfoScreen({super.key, required this.conversationId});

@@ -10,9 +10,9 @@ import 'package:milo/features/chat/data/chat_models.dart';
 import 'package:milo/features/chat/screens/chat_details_screen.dart';
 import 'package:milo/features/chat/widgets/new_group_sheet.dart';
 import 'package:milo/features/chat/widgets/profile_pic_viewer.dart';
-import 'package:milo/shared/widgets/my_app_bar.dart';
-import 'package:milo/shared/widgets/profile_image.dart';
-import 'package:milo/shared/widgets/super_fab.dart';
+import 'package:milo/core/widgets/my_app_bar.dart';
+import 'package:milo/core/widgets/profile_image.dart';
+import 'package:milo/core/widgets/super_fab.dart';
 
 const double _twoPaneBreakpoint = 720;
 

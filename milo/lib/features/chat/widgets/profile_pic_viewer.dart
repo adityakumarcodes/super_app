@@ -2,7 +2,7 @@ import 'dart:ui';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:milo/features/chat/data/chat_models.dart';
-import 'package:milo/shared/widgets/profile_image.dart';
+import 'package:milo/core/widgets/profile_image.dart';
 
 void showProfilePreview(BuildContext context, ChatUsers user) {
   final heroTag = 'chat-profile-${user.imageURL}';

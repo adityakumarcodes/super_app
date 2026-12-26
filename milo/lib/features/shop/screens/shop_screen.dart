@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:milo/app/routes.dart';
 import 'package:milo/features/shop/cubit/shop_cubit.dart';
-import 'package:milo/shared/widgets/my_app_bar.dart';
+import 'package:milo/core/widgets/my_app_bar.dart';
 
 part 'data.dart';
 part 'card.dart';

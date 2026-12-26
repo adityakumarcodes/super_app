@@ -1,7 +1,7 @@
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:milo/features/chat/data/chat_models.dart';
-import 'package:milo/shared/widgets/profile_image.dart';
+import 'package:milo/core/widgets/profile_image.dart';
 
 /// Opens a Material 3 Expressive bottom sheet to create a new group thread.
 Future<({String title, List<String> memberIds})?> showNewGroupSheet(

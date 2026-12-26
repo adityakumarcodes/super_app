@@ -3,64 +3,53 @@ import 'package:flutter_better_auth/flutter_better_auth.dart';
 import 'package:milo/core/config/app_config.dart';
 import 'package:milo/core/errors/app_failure.dart';
 
-/// Shared HTTP client that applies timeouts and maps errors to [AppFailure].
 class ApiClient {
   ApiClient({Dio? dio}) : _dio = dio ?? FlutterBetterAuth.dioClient;
 
   final Dio _dio;
 
-  Future<T> get<T>(String url, {required String errorMessage}) => _run(
-    () => _dio.get<T>(url).timeout(AppConfig.requestTimeout),
-    errorMessage,
-  );
+  Future<T> get<T>(String url, {required String errorMessage}) =>
+      _request(() => _dio.get<T>(url), errorMessage);
 
   Future<T> post<T>(String url, {Object? data, required String errorMessage}) =>
-      _run(
-        () => _dio.post<T>(url, data: data).timeout(AppConfig.requestTimeout),
-        errorMessage,
-      );
+      _request(() => _dio.post<T>(url, data: data), errorMessage);
 
   Future<T> patch<T>(
     String url, {
     Object? data,
     required String errorMessage,
-  }) => _run(
-    () => _dio.patch<T>(url, data: data).timeout(AppConfig.requestTimeout),
-    errorMessage,
-  );
+  }) => _request(() => _dio.patch<T>(url, data: data), errorMessage);
 
-  Future<void> delete(String url, {required String errorMessage}) async {
-    try {
-      await _dio.delete<void>(url).timeout(AppConfig.requestTimeout);
-    } catch (error) {
-      throw _mapError(error, errorMessage);
-    }
-  }
+  Future<void> delete(String url, {required String errorMessage}) =>
+      _request(() => _dio.delete<void>(url), errorMessage);
 
-  Future<T> _run<T>(
+  Future<T> _request<T>(
     Future<Response<T>> Function() request,
-    String fallbackMessage,
+    String fallback,
   ) async {
     try {
-      final response = await request();
-      return response.data as T;
+      return (await request().timeout(AppConfig.requestTimeout)).data as T;
     } catch (error) {
-      throw _mapError(error, fallbackMessage);
+      throw _mapError(error, fallback);
     }
   }
 
-  static AppFailure _mapError(Object error, String fallback) {
-    final response = error is DioException ? error.response : null;
-    final status = response?.statusCode;
-    final data = response?.data;
+  AppFailure _mapError(Object error, String fallback) {
+    if (error is! DioException) return AppFailure(fallback);
+
+    final status = error.response?.statusCode;
+    final data = error.response?.data;
     final message = data is Map ? data['message'] : null;
-    if (status != null &&
-        status >= 400 &&
-        status < 500 &&
-        status != 401 &&
-        message is String) {
-      return AppFailure(message, statusCode: status);
-    }
-    return AppFailure(fallback, statusCode: status);
+
+    return AppFailure(
+      status != 401 &&
+              status != null &&
+              status >= 400 &&
+              status < 500 &&
+              message is String
+          ? message
+          : fallback,
+      statusCode: status,
+    );
   }
 }

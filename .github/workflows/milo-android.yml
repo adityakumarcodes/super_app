@@ -29,25 +29,41 @@ jobs:
       - name: 📂 Checkout code
         uses: actions/checkout@v6
 
-      - name: 🚀 Cache pub dependencies
-        uses: actions/cache@v5
-        with:
-          path: ~/.pub-cache
-          key: ${{ runner.os }}-pub-${{ hashFiles('milo/pubspec.yaml') }}
-          restore-keys: |
-            ${{ runner.os }}-pub-
-
+      # Java
       - name: ☕ Setup Java 17
         uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "17"
 
+      # Gradle dependency and build cache
+      - name: ⚡ Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      # Flutter SDK
       - name: 🦋 Setup Flutter
         uses: subosito/flutter-action@v2
         with:
           channel: stable
           cache: true
+
+      # Pub dependencies
+      - name: 🚀 Cache pub dependencies
+        uses: actions/cache@v5
+        with:
+          path: ~/.pub-cache
+          key: ${{ runner.os }}-pub-${{ hashFiles('milo/pubspec.yaml', 'milo/pubspec.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-pub-
+
+      - name: ⚙️ Configure Gradle build cache
+        run: |
+          mkdir -p ~/.gradle
+          cat >> ~/.gradle/gradle.properties <<EOF
+          org.gradle.caching=true
+          org.gradle.parallel=true
+          org.gradle.workers.max=2
+          EOF
 
       - name: 📥 Get dependencies
         run: flutter pub get
@@ -56,11 +72,9 @@ jobs:
         run: dart format --output=none --set-exit-if-changed lib
 
       - name: 🔍 Analyze
-        run: flutter analyze
+        run: flutter analyze --no-pub
 
-      # - name: ✅ Run tests
-      #   run: flutter test
-
+      # APK
       - name: 🏗️ Build split APKs
         env:
           API_BASE_URL: ${{ vars.API_BASE_URL }}
@@ -68,23 +82,25 @@ jobs:
           flutter build apk \
             --release \
             --split-per-abi \
+            --no-pub \
             --dart-define=API_BASE_URL="$API_BASE_URL"
 
+      # AAB
       - name: 📦 Build Android App Bundle
         env:
           API_BASE_URL: ${{ vars.API_BASE_URL }}
         run: |
           flutter build appbundle \
             --release \
+            --no-pub \
             --dart-define=API_BASE_URL="$API_BASE_URL"
 
+      # Artifacts
       - name: 📦 Prepare artifacts
         run: |
           mkdir -p artifacts
-
           cp build/app/outputs/flutter-apk/*.apk artifacts/
           cp build/app/outputs/bundle/release/*.aab artifacts/
-
           ls -lh artifacts/
 
       - name: ⬆️ Upload APK artifacts
@@ -103,6 +119,7 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+      # GitHub Release
       - name: 🏷️ Create or update GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: ncipollo/release-action@v1

@@ -3,9 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:milo/app/app.dart';
 import 'package:milo/app/not_found.dart';
 import 'package:milo/features/settings/widgets/logo_shape.dart';
-import 'package:milo/shared/widgets/circle_text.dart';
-import 'package:milo/shared/widgets/profile_image.dart';
-import 'package:milo/shared/widgets/scrolling_text.dart';
+import 'package:milo/core/widgets/circle_text.dart';
+import 'package:milo/core/widgets/profile_image.dart';
+import 'package:milo/core/widgets/scrolling_text.dart';
 import 'package:milo/widgetbook/sample_data.dart';
 import 'package:widgetbook/widgetbook.dart';
 

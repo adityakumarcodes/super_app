@@ -3,71 +3,44 @@ import 'package:milo/core/theme/app_theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class PreferencesService {
-  PreferencesService(this._preferences);
+  PreferencesService(this._prefs);
 
-  static const _accentColorKey = 'theme.accentColor';
-  static const _themeModeKey = 'theme.mode';
-  static const _navigationViewKey = 'navigation.view';
-  static const _navigationTabOrderKey = 'navigation.tabOrder';
-  static const _hiddenNavigationTabsKey = 'navigation.hiddenTabs';
+  final SharedPreferences _prefs;
 
-  final SharedPreferences _preferences;
+  static const _accentColor = 'theme.accentColor';
+  static const _themeMode = 'theme.mode';
+  static const _navigationView = 'navigation.view';
+  static const _tabOrder = 'navigation.tabOrder';
+  static const _hiddenTabs = 'navigation.hiddenTabs';
 
-  static Future<PreferencesService> load() async {
-    return PreferencesService(await SharedPreferences.getInstance());
-  }
+  static Future<PreferencesService> load() async =>
+      PreferencesService(await SharedPreferences.getInstance());
 
+  // Getters
   Color get accentColor => Color(
-    _preferences.getInt(_accentColorKey) ??
-        AppTheme.defaultSeedColor.toARGB32(),
+    _prefs.getInt(_accentColor) ?? AppTheme.defaultSeedColor.toARGB32(),
   );
 
-  String? get savedThemeMode => _preferences.getString(_themeModeKey);
+  String? get themeMode => _prefs.getString(_themeMode);
+  String? get navigationView => _prefs.getString(_navigationView);
 
-  String? get savedNavigationView => _preferences.getString(_navigationViewKey);
+  List<String> get navigationTabOrder => _prefs.getStringList(_tabOrder) ?? [];
 
-  List<String> get savedNavigationTabOrder =>
-      _preferences.getStringList(_navigationTabOrderKey) ?? const [];
+  List<String> get hiddenNavigationTabs =>
+      _prefs.getStringList(_hiddenTabs) ?? [];
 
-  List<String> get savedHiddenNavigationTabs =>
-      _preferences.getStringList(_hiddenNavigationTabsKey) ?? const [];
+  // Setters
+  Future<bool> setAccentColor(Color color) =>
+      _prefs.setInt(_accentColor, color.toARGB32());
 
-  Future<void> saveAccentColor(Color color) async {
-    _requireSave(
-      await _preferences.setInt(_accentColorKey, color.toARGB32()),
-      'accent color',
-    );
-  }
+  Future<bool> setThemeMode(String mode) => _prefs.setString(_themeMode, mode);
 
-  Future<void> saveThemeMode(String modeName) async {
-    _requireSave(
-      await _preferences.setString(_themeModeKey, modeName),
-      'theme mode',
-    );
-  }
+  Future<bool> setNavigationView(String view) =>
+      _prefs.setString(_navigationView, view);
 
-  Future<void> saveNavigationView(String viewName) async {
-    _requireSave(
-      await _preferences.setString(_navigationViewKey, viewName),
-      'navigation view',
-    );
-  }
+  Future<bool> setNavigationTabOrder(List<String> tabs) =>
+      _prefs.setStringList(_tabOrder, tabs);
 
-  Future<void> saveNavigationTabOrder(List<String> tabNames) async {
-    _requireSave(
-      await _preferences.setStringList(_navigationTabOrderKey, tabNames),
-      'navigation item order',
-    );
-  }
-
-  Future<void> saveHiddenNavigationTabs(List<String> tabNames) async {
-    _requireSave(
-      await _preferences.setStringList(_hiddenNavigationTabsKey, tabNames),
-      'visible navigation items',
-    );
-  }
-
-  void _requireSave(bool saved, String setting) {
-    if (!saved) throw StateError('Failed to save $setting.');
-  }
+  Future<bool> setHiddenNavigationTabs(List<String> tabs) =>
+      _prefs.setStringList(_hiddenTabs, tabs);
 }

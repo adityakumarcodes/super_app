@@ -13,28 +13,30 @@ enum NavigationTab {
   social;
 
   String get label => switch (this) {
-    NavigationTab.notes => 'Notes',
-    NavigationTab.chat => 'Chat',
-    NavigationTab.home => 'Home',
-    NavigationTab.shop => 'Shop',
-    NavigationTab.social => 'Social',
+    home => 'Home',
+    notes => 'Notes',
+    chat => 'Chat',
+    shop => 'Shop',
+    social => 'Social',
   };
+
   String get route => switch (this) {
-    NavigationTab.notes => '/notebook',
-    NavigationTab.chat => '/chat',
-    NavigationTab.home => '/',
-    NavigationTab.shop => '/shop',
-    NavigationTab.social => '/social',
+    home => '/',
+    notes => '/notebook',
+    chat => '/chat',
+    shop => '/shop',
+    social => '/social',
   };
+
   IconData get icon => switch (this) {
-    NavigationTab.notes => LucideIcons.bookOpen,
-    NavigationTab.chat => LucideIcons.messageCircleMore,
-    NavigationTab.home => LucideIcons.home,
-    NavigationTab.shop => LucideIcons.store,
-    NavigationTab.social => LucideIcons.pyramid,
+    home => LucideIcons.home,
+    notes => LucideIcons.bookOpen,
+    chat => LucideIcons.messageCircleMore,
+    shop => LucideIcons.store,
+    social => LucideIcons.pyramid,
   };
-  bool get isRequired =>
-      this == NavigationTab.notes || this == NavigationTab.home;
+
+  bool get isRequired => this == home || this == notes;
 }
 
 class NavigationState {
@@ -43,41 +45,57 @@ class NavigationState {
     required this.tabOrder,
     required this.hiddenTabs,
   });
+
   final NavigationView view;
   final List<NavigationTab> tabOrder;
   final Set<NavigationTab> hiddenTabs;
-  List<NavigationTab> get visibleTabs => tabOrder
-      .where((tab) => !hiddenTabs.contains(tab))
-      .toList(growable: false);
+
+  List<NavigationTab> get visibleTabs =>
+      tabOrder.where((tab) => !hiddenTabs.contains(tab)).toList();
+
   bool isTabVisible(NavigationTab tab) => !hiddenTabs.contains(tab);
 }
 
 class NavigationCubit extends Cubit<NavigationState> {
   NavigationCubit(this._preferences) : super(_initial(_preferences));
+
   final PreferencesService _preferences;
+
   static NavigationState _initial(PreferencesService preferences) {
-    final names = preferences.savedNavigationTabOrder;
-    final order = <NavigationTab>[
-      for (final name in names)
-        ...NavigationTab.values.where((tab) => tab.name == name),
-      ...NavigationTab.values.where((tab) => !names.contains(tab.name)),
+    final savedOrder = preferences.navigationTabOrder;
+    final savedHidden = preferences.hiddenNavigationTabs;
+
+    final order = [
+      ...savedOrder
+          .map(
+            (name) => NavigationTab.values.firstWhere(
+              (tab) => tab.name == name,
+              orElse: () => NavigationTab.home,
+            ),
+          )
+          .where((tab) => savedOrder.contains(tab.name)),
+      ...NavigationTab.values.where((tab) => !savedOrder.contains(tab.name)),
     ];
-    final hidden = preferences.savedHiddenNavigationTabs.toSet();
+
+    final hidden = NavigationTab.values
+        .where((tab) => !tab.isRequired && savedHidden.contains(tab.name))
+        .toSet();
+
     return NavigationState(
       view: NavigationView.values.firstWhere(
-        (view) => view.name == preferences.savedNavigationView,
+        (view) => view.name == preferences.navigationView,
         orElse: () => NavigationView.navbar,
       ),
       tabOrder: order,
-      hiddenTabs: NavigationTab.values
-          .where((tab) => !tab.isRequired && hidden.contains(tab.name))
-          .toSet(),
+      hiddenTabs: hidden,
     );
   }
 
   Future<void> setView(NavigationView view) async {
     if (view == state.view) return;
-    await _preferences.saveNavigationView(view.name);
+
+    await _preferences.setNavigationView(view.name);
+
     emit(
       NavigationState(
         view: view,
@@ -89,11 +107,19 @@ class NavigationCubit extends Cubit<NavigationState> {
 
   Future<void> setTabVisible(NavigationTab tab, bool visible) async {
     if (tab.isRequired || state.isTabVisible(tab) == visible) return;
+
     final hidden = {...state.hiddenTabs};
-    visible ? hidden.remove(tab) : hidden.add(tab);
-    await _preferences.saveHiddenNavigationTabs(
+
+    if (visible) {
+      hidden.remove(tab);
+    } else {
+      hidden.add(tab);
+    }
+
+    await _preferences.setHiddenNavigationTabs(
       hidden.map((tab) => tab.name).toList(),
     );
+
     emit(
       NavigationState(
         view: state.view,
@@ -111,12 +137,15 @@ class NavigationCubit extends Cubit<NavigationState> {
         oldIndex == newIndex) {
       return;
     }
+
     final tabs = [...state.tabOrder];
     final tab = tabs.removeAt(oldIndex);
     tabs.insert(newIndex, tab);
-    await _preferences.saveNavigationTabOrder(
+
+    await _preferences.setNavigationTabOrder(
       tabs.map((tab) => tab.name).toList(),
     );
+
     emit(
       NavigationState(
         view: state.view,
