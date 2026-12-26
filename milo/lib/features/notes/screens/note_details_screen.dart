@@ -236,7 +236,7 @@ class _NoteDetailsPageState extends State<NoteDetailsPage> {
                             LucideIcons.trash2,
                             color: theme.colorScheme.error,
                           ),
-                          onPressed: () => _confirmDelete(context),
+                          onPressed: _confirmDelete,
                           child: Text(
                             'Delete',
                             style: TextStyle(color: theme.colorScheme.error),
@@ -324,7 +324,7 @@ class _NoteDetailsPageState extends State<NoteDetailsPage> {
     );
   }
 
-  Future<void> _confirmDelete(BuildContext context) async {
+  Future<void> _confirmDelete() async {
     final theme = Theme.of(context);
 
     final shouldDelete = await showDialog<bool>(
@@ -351,10 +351,12 @@ class _NoteDetailsPageState extends State<NoteDetailsPage> {
       },
     );
 
-    if (shouldDelete != true || !mounted) return;
+    if (!mounted || shouldDelete != true) return;
+
+    final taskCubit = context.read<TaskCubit>();
 
     try {
-      await context.read<TaskCubit>().deleteTask(widget.noteId);
+      await taskCubit.deleteTask(widget.noteId);
 
       if (!mounted) return;
 
@@ -365,6 +367,7 @@ class _NoteDetailsPageState extends State<NoteDetailsPage> {
       }
     } catch (error) {
       if (!mounted) return;
+
       _showMessage(error.toString().replaceFirst('Exception: ', ''));
     }
   }
