@@ -3,7 +3,6 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:milo/app/routes.dart';
 import 'package:milo/features/settings/data/store_apps.dart';
-import 'package:milo/core/widgets/fab.dart';
 import 'package:milo/features/settings/widgets/logo_shape.dart';
 
 class AppStoreScreen extends StatelessWidget {
@@ -11,11 +10,12 @@ class AppStoreScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('App Store')),
-      floatingActionButton: Fab(
-        tooltip: 'Search',
-        icon: LucideIcons.search,
-        onPressed: () {},
+      appBar: AppBar(
+        title: const Text('App Store'),
+        actions: [
+          IconButton(icon: const Icon(LucideIcons.search), onPressed: () {}),
+          SizedBox(width: 8),
+        ],
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),

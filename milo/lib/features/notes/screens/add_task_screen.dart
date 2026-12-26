@@ -131,18 +131,27 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
   @override
   Widget build(BuildContext context) {
     final canEditBody = _initialBody != null;
+    final theme = Theme.of(context);
 
     return Scaffold(
       appBar: MyAppBar(
-        title: Text(_isEditing ? 'Edit Task' : 'Add Task'),
+        title: Text(_isEditing ? 'Edit Note' : 'New Note'),
         actions: [
-          IconButton(
-            tooltip: 'Save',
-            icon: const Icon(LucideIcons.save),
-            onPressed: _isSaving || _isLoadingNote || _loadError != null
-                ? null
-                : _save,
-          ),
+          if (_isSaving)
+            const Padding(
+              padding: EdgeInsets.all(16),
+              child: SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator.adaptive(strokeWidth: 2),
+              ),
+            )
+          else
+            IconButton(
+              tooltip: 'Save',
+              icon: const Icon(LucideIcons.save),
+              onPressed: _isLoadingNote || _loadError != null ? null : _save,
+            ),
         ],
       ),
       body: _isLoadingNote
@@ -164,85 +173,72 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                 ),
               ),
             )
-          : Form(
-              child: Padding(
-                padding: const EdgeInsets.all(12.0),
-                child: SingleChildScrollView(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const SizedBox(height: 24.0),
-                          TextFormField(
-                            focusNode: _taskFocus,
+          : Column(
+              children: [
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 16,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        TextField(
+                          controller: _task,
+                          focusNode: _taskFocus,
+                          decoration: InputDecoration(
+                            hintText: 'Title',
+                            hintStyle: theme.textTheme.headlineMedium?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                            border: InputBorder.none,
+                          ),
+                          maxLines: 1,
+                          textInputAction: TextInputAction.next,
+                          style: theme.textTheme.headlineMedium,
+                          textCapitalization: TextCapitalization.sentences,
+                        ),
+                        const SizedBox(height: 16),
+                        if (canEditBody) ...[
+                          TextField(
+                            controller: _description,
                             decoration: const InputDecoration(
-                              hintText: 'Title',
-                              hintStyle: TextStyle(
-                                fontSize: 40,
-                                color: Colors.grey,
-                              ),
+                              hintText: 'Start writing...',
                               border: InputBorder.none,
                             ),
-                            controller: _task,
-                            style: const TextStyle(
-                              fontSize: 40,
-                            ), //for cursor size
+                            style: theme.textTheme.bodyLarge,
                             maxLines: null,
-                            textInputAction: TextInputAction.next,
-                            keyboardType: TextInputType.name,
+                            keyboardType: TextInputType.multiline,
                             textCapitalization: TextCapitalization.sentences,
                           ),
-                          const SizedBox(height: 30.0),
-                          if (canEditBody)
-                            NoteFormatBar(controller: _description),
-                          SizedBox(
-                            height: 150,
-                            child: TextFormField(
-                              enabled: canEditBody,
-                              decoration: InputDecoration(
-                                border: InputBorder.none,
-                                hintText: canEditBody
-                                    ? 'Enter description here...'
-                                    : 'This note has rich content. Edit it on the web.',
-                                hintStyle: const TextStyle(
-                                  fontSize: 20,
-                                  color: Colors.grey,
-                                ),
-                              ),
-                              controller: _description,
-                              style: const TextStyle(
-                                fontSize: 20,
-                              ), //for cursor size
-                              maxLines: null,
-                              expands: true,
-                              textInputAction: TextInputAction.newline,
-                              keyboardType: TextInputType.multiline,
-                              textCapitalization: TextCapitalization.sentences,
+                        ] else
+                          Text(
+                            'This note has rich content. Edit it on the web.',
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
                             ),
                           ),
-                          const SizedBox(height: 24.0),
-                        ],
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
-              ),
+                if (canEditBody)
+                  SafeArea(
+                    top: false,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                      child: SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: NoteFormatBar(controller: _description),
+                      ),
+                    ),
+                  ),
+              ],
             ),
-      // body:Padding(
-      // padding: const EdgeInsets.all(8.0),
-      // child: TextField(
-      //   controller: _task,
-      //   maxLines: null,r
-      //   expands: true,
-      //   decoration: const InputDecoration(
-      //     border: InputBorder.none,
-      //     hintText: 'Enter description here...',
-      //   ),
-      //   style: const TextStyle(fontSize: 16),
-      // ),
-      // )
     );
   }
 }

@@ -33,7 +33,6 @@ class _ChecklistWidgetState extends State<ChecklistWidget> {
                         meta['checked'] = value ?? false;
                       });
                     },
-                    dense: true,
                     contentPadding: EdgeInsets.zero,
                     title: SelectableText(
                       plainText(itemData['content'] ?? item),

@@ -7,7 +7,7 @@
 
 ## Architecture
 
-![1](images/high-level.png)
+![1](/high-level.png)
 
 ## Roadmap
 

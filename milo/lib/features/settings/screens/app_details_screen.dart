@@ -1,8 +1,10 @@
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:milo/features/settings/widgets/logo_shape.dart';
+
+enum StoreTab { about, review, offers }
 
 class AppDetailsPage extends StatefulWidget {
   const AppDetailsPage({
@@ -22,14 +24,29 @@ class AppDetailsPage extends StatefulWidget {
 
 class _AppDetailsPageState extends State<AppDetailsPage> {
   bool _installing = false;
+  bool _isFavorite = false;
+  StoreTab _selectedTab = StoreTab.about;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(),
-      body: Center(
+      appBar: AppBar(
+        actions: [
+          IconButton(
+            icon: Icon(
+              _isFavorite ? Icons.favorite : LucideIcons.heart,
+              color: _isFavorite ? Colors.red : null,
+            ),
+            onPressed: () => setState(() => _isFavorite = !_isFavorite),
+          ),
+          const SizedBox(width: 8),
+        ],
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
         child: Column(
           mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Hero(
               tag: widget.name,
@@ -52,12 +69,6 @@ class _AppDetailsPageState extends State<AppDetailsPage> {
               style: Theme.of(context).textTheme.titleSmall,
             ),
             const SizedBox(height: 8),
-            M3EChip(
-              label: 'Productivity',
-              type: M3EChipType.suggestion,
-              onPressed: () {},
-            ),
-            const SizedBox(height: 20),
             SizedBox(
               height: 96,
               child: Center(
@@ -67,7 +78,6 @@ class _AppDetailsPageState extends State<AppDetailsPage> {
                   switchOutCurve: Curves.easeInCubic,
                   child: _installing
                       ? Column(
-                          key: const ValueKey('progress'),
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             SizedBox(
@@ -83,49 +93,87 @@ class _AppDetailsPageState extends State<AppDetailsPage> {
                             M3EButton(
                               onPressed: () =>
                                   setState(() => _installing = false),
-                              style: M3EButtonStyle.outlined,
                               size: M3EButtonSize.md,
-                              shape: M3EButtonShape.square,
-                              child: const Text('Cancel'),
+                              shape: M3EButtonShape.round,
+                              style: M3EButtonStyle.outlined,
+                              label: const Text('Cancel'),
                             ),
                           ],
                         )
                       : Row(
-                          key: const ValueKey('install'),
-                          mainAxisSize: MainAxisSize.min,
                           children: [
-                            M3EButton(
-                              onPressed: () =>
-                                  setState(() => _installing = true),
-                              style: M3EButtonStyle.filled,
-                              size: M3EButtonSize.md,
-                              shape: M3EButtonShape.square,
-                              child: const Text('Install'),
-                            ),
-                            const SizedBox(width: 12),
-                            M3EIconButton(
-                              icon: const Icon(
-                                LucideIcons.heart,
-                                color: Colors.red,
+                            Expanded(
+                              child: FilledButton.icon(
+                                onPressed: () =>
+                                    setState(() => _installing = true),
+                                icon: const Icon(LucideIcons.download),
+                                label: const Text('Install'),
+                                style: FilledButton.styleFrom(
+                                  backgroundColor: Theme.of(context)
+                                      .colorScheme
+                                      .primary,
+                                  foregroundColor: Theme.of(context)
+                                      .colorScheme
+                                      .onPrimary,
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 14,
+                                  ),
+                                ),
                               ),
-                              onPressed: () {},
-                              variant: M3EIconButtonVariant.tonal,
-                              size: M3EIconButtonSize.md,
-                              shape: M3EIconButtonShapeVariant.round,
-                              width: M3EIconButtonWidth.defaultWidth,
                             ),
                           ],
                         ),
                 ),
               ),
             ),
-            const Text(
-              'TODO: About, Rating, Report issue, Request feature',
-              textAlign: TextAlign.center,
+
+            const SizedBox(height: 20),
+
+            // Section selector
+            SizedBox(
+              width: double.infinity,
+              child: SegmentedButton<StoreTab>(
+                segments: const [
+                  ButtonSegment(value: StoreTab.about, label: Text('About')),
+                  ButtonSegment(value: StoreTab.review, label: Text('Review')),
+                  ButtonSegment(value: StoreTab.offers, label: Text('Offers')),
+                ],
+                selected: {_selectedTab},
+                showSelectedIcon: false,
+                onSelectionChanged: (selection) {
+                  setState(() => _selectedTab = selection.first);
+                },
+              ),
             ),
+
+            const SizedBox(height: 20),
+
+            // Selected section content
+            _buildTabContent(),
           ],
         ),
       ),
     );
+  }
+
+  Widget _buildTabContent() {
+    final tags = ['Rating', 'Report bug', 'Feature request'];
+
+    return switch (_selectedTab) {
+      StoreTab.about => const Text('About Milo'),
+      StoreTab.review => Wrap(
+        alignment: WrapAlignment.center,
+        spacing: 8,
+        runSpacing: 8,
+        children: tags.map((tag) {
+          return M3EChip(
+            label: tag,
+            type: M3EChipType.suggestion,
+            onPressed: () {},
+          );
+        }).toList(),
+      ),
+      StoreTab.offers => const Text('Coupons & offers'),
+    };
   }
 }

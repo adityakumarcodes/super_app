@@ -1,14 +1,12 @@
-// ignore_for_file: unused_import
-
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:milo/features/notes/widgets/uibuilder.dart';
-import 'package:milo/features/notes/data/task.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:milo/features/notes/cubit/task_cubit.dart';
+import 'package:milo/features/notes/data/task.dart';
+import 'package:milo/features/notes/widgets/note_format_bar.dart';
+import 'package:milo/features/notes/widgets/uibuilder.dart';
 
 class NoteDetailsPage extends StatefulWidget {
   final int noteId;
@@ -23,6 +21,12 @@ class NoteDetailsPage extends StatefulWidget {
 class _NoteDetailsPageState extends State<NoteDetailsPage> {
   late Future<Task> _details;
 
+  final _titleController = TextEditingController();
+  final _contentController = TextEditingController();
+
+  bool _isEditing = false;
+  bool _isSaving = false;
+
   @override
   void initState() {
     super.initState();
@@ -32,9 +36,18 @@ class _NoteDetailsPageState extends State<NoteDetailsPage> {
   @override
   void didUpdateWidget(covariant NoteDetailsPage oldWidget) {
     super.didUpdateWidget(oldWidget);
+
     if (oldWidget.noteId != widget.noteId) {
+      _cancelEditing();
       _details = _fetchDetails();
     }
+  }
+
+  @override
+  void dispose() {
+    _titleController.dispose();
+    _contentController.dispose();
+    super.dispose();
   }
 
   Future<Task> _fetchDetails({bool forceRefresh = false}) {
@@ -50,13 +63,69 @@ class _NoteDetailsPageState extends State<NoteDetailsPage> {
     });
   }
 
+  void _startEditing(Task task) {
+    _titleController.text = task.title;
+    _contentController.text = task.content ?? '';
+
+    setState(() => _isEditing = true);
+  }
+
+  void _cancelEditing() {
+    _titleController.clear();
+    _contentController.clear();
+
+    if (_isEditing) {
+      setState(() => _isEditing = false);
+    }
+  }
+
+  Future<void> _save(Task task) async {
+    final title = _titleController.text.trim();
+    final body = _contentController.text;
+
+    if (title.isEmpty && body.trim().isEmpty) {
+      _showMessage('Add a title or some text first.');
+      return;
+    }
+
+    setState(() => _isSaving = true);
+
+    try {
+      final saved = await context.read<TaskCubit>().updateTask(
+        task.id,
+        title: title,
+        content: task.content == null ? null : body,
+      );
+
+      if (!mounted) return;
+
+      setState(() {
+        _isSaving = false;
+        _isEditing = false;
+        _details = SynchronousFuture(saved);
+      });
+    } catch (error) {
+      if (!mounted) return;
+
+      setState(() => _isSaving = false);
+      _showMessage(error.toString().replaceFirst('Exception: ', ''));
+    }
+  }
+
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
+  }
+
   @override
   Widget build(BuildContext context) {
     return FutureBuilder<Task>(
       future: _details,
       builder: (context, snapshot) {
         final isLoading = snapshot.connectionState == ConnectionState.waiting;
+
         final task = snapshot.data ?? widget.initialTask;
+
         if (task == null) {
           return Scaffold(
             appBar: AppBar(),
@@ -67,6 +136,7 @@ class _NoteDetailsPageState extends State<NoteDetailsPage> {
             ),
           );
         }
+
         return _buildPage(
           context,
           task,
@@ -83,114 +153,174 @@ class _NoteDetailsPageState extends State<NoteDetailsPage> {
     required bool isLoading,
     required Object? error,
   }) {
-    final colorScheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final canEditBody = task.content != null;
 
     return Scaffold(
       body: CustomScrollView(
         slivers: [
           SliverAppBar.large(
             pinned: true,
-            title: Text(
-              task.displayTitle,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-            ),
-            // centerTitle: true,
-            actions: [
-              IconButton(
-                tooltip: 'Search',
-                icon: const Icon(Icons.search),
-                onPressed: () {},
-              ),
-              IconButton(
-                tooltip: 'More options',
-                icon: const Icon(Icons.more_vert),
-                onPressed: () {},
-              ),
-              const SizedBox(width: 4),
-            ],
+            title: _isEditing
+                ? TextField(
+                    controller: _titleController,
+                    maxLines: 1,
+                    textInputAction: TextInputAction.next,
+                    style: theme.textTheme.titleLarge,
+                    decoration: const InputDecoration(
+                      hintText: 'Untitled',
+                      border: InputBorder.none,
+                    ),
+                  )
+                : Text(
+                    task.displayTitle,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+            actions: _isEditing
+                ? [
+                    IconButton(
+                      tooltip: 'Cancel',
+                      onPressed: _isSaving ? null : _cancelEditing,
+                      icon: const Icon(LucideIcons.x),
+                    ),
+                    IconButton(
+                      tooltip: 'Save',
+                      onPressed: _isSaving ? null : () => _save(task),
+                      icon: _isSaving
+                          ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator.adaptive(
+                                strokeWidth: 2,
+                              ),
+                            )
+                          : const Icon(LucideIcons.save),
+                    ),
+                    const SizedBox(width: 4),
+                  ]
+                : [
+                    IconButton(
+                      tooltip: 'Edit',
+                      onPressed: isLoading || error != null
+                          ? null
+                          : () => _startEditing(task),
+                      icon: const Icon(LucideIcons.pen),
+                    ),
+                    IconButton(
+                      tooltip: 'Search',
+                      icon: const Icon(LucideIcons.search),
+                      onPressed: () {},
+                    ),
+                    MenuAnchor(
+                      alignmentOffset: const Offset(-160, 8),
+                      menuChildren: [
+                        MenuItemButton(
+                          leadingIcon: const Icon(LucideIcons.heart),
+                          onPressed: () {},
+                          child: const Text('Add to favourites'),
+                        ),
+                        MenuItemButton(
+                          leadingIcon: const Icon(LucideIcons.lock),
+                          onPressed: () {},
+                          child: const Text('Lock'),
+                        ),
+                        MenuItemButton(
+                          leadingIcon: const Icon(LucideIcons.share2),
+                          onPressed: () {},
+                          child: const Text('Share'),
+                        ),
+                        const Divider(),
+                        MenuItemButton(
+                          leadingIcon: Icon(
+                            LucideIcons.trash2,
+                            color: theme.colorScheme.error,
+                          ),
+                          onPressed: () => _confirmDelete(context),
+                          child: Text(
+                            'Delete',
+                            style: TextStyle(color: theme.colorScheme.error),
+                          ),
+                        ),
+                      ],
+                      builder: (context, controller, child) {
+                        return IconButton(
+                          tooltip: 'More options',
+                          onPressed: () => controller.isOpen
+                              ? controller.close()
+                              : controller.open(),
+                          icon: const Icon(LucideIcons.ellipsisVertical),
+                        );
+                      },
+                    ),
+                    const SizedBox(width: 4),
+                  ],
           ),
+
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(24, 28, 24, 40),
+            padding: const EdgeInsets.symmetric(horizontal: 16),
             sliver: SliverList(
               delegate: SliverChildListDelegate([
-                // if (createdDate != null)
-                //   Row(
-                //     children: [
-                //       Icon(
-                //         LucideIcons.clock,
-                //         size: 15,
-                //         color: colorScheme.onSurfaceVariant,
-                //       ),
-                //       const SizedBox(width: 8),
-                //       Text(
-                //         DateFormat.yMMMd().add_jm().format(createdDate),
-                //         style: theme.textTheme.bodySmall?.copyWith(
-                //           color: colorScheme.onSurfaceVariant,
-                //         ),
-                //       ),
-                //     ],
-                //   ),
-
-                const SizedBox(height: 28),
-                if (task.coverUrl != null)
-                  ImageWidget(imageUrl: task.coverUrl!),
                 const SizedBox(height: 24),
 
                 if (isLoading)
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 24),
-                    child: Center(child: CircularProgressIndicator.adaptive()),
-                  )
+                  const Center(child: CircularProgressIndicator.adaptive())
                 else if (error != null)
                   _DetailsError(error: error, onRetry: _retry)
-                else if (task.blocks.isNotEmpty)
-                  UIBuilder(blocks: task.blocks),
+                else if (_isEditing) ...[
+                  if (canEditBody)
+                    TextField(
+                      controller: _contentController,
+                      maxLines: 1,
+                      keyboardType: TextInputType.multiline,
+                      textCapitalization: TextCapitalization.sentences,
+                      style: theme.textTheme.bodyLarge,
+                      decoration: const InputDecoration(
+                        hintText: 'Start writing...',
+                        border: InputBorder.none,
+                      ),
+                    )
+                  else
+                    Text(
+                      'This note has rich content. Edit it on the web.',
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                ] else ...[
+                  if (task.coverUrl != null)
+                    ImageWidget(imageUrl: task.coverUrl!),
+
+                  const SizedBox(height: 16),
+
+                  if (task.blocks.isNotEmpty)
+                    UIBuilder(blocks: task.blocks)
+                  else if (task.content?.isNotEmpty == true)
+                    SelectableText(
+                      task.content!,
+                      style: theme.textTheme.bodyLarge,
+                    ),
+                ],
 
                 const SizedBox(height: 40),
-
-                Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        // Editing needs the full note, not the list preview.
-                        onPressed: isLoading || error != null
-                            ? null
-                            : () => _edit(task),
-                        icon: const Icon(LucideIcons.pen),
-                        label: const Text('Edit'),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: colorScheme.primary,
-                          side: BorderSide(
-                            color: colorScheme.outline,
-                            width: 1.5,
-                          ),
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                        ),
-                      ),
-                    ),
-
-                    const SizedBox(width: 12),
-
-                    Expanded(
-                      child: FilledButton.icon(
-                        onPressed: () => _confirmDelete(context),
-                        icon: const Icon(LucideIcons.trash2),
-                        label: const Text('Delete'),
-                        style: FilledButton.styleFrom(
-                          backgroundColor: colorScheme.primary,
-                          foregroundColor: colorScheme.onPrimary,
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
               ]),
             ),
           ),
         ],
       ),
+
+      bottomNavigationBar: _isEditing && canEditBody
+          ? SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: NoteFormatBar(controller: _contentController),
+                ),
+              ),
+            )
+          : null,
     );
   }
 
@@ -221,45 +351,35 @@ class _NoteDetailsPageState extends State<NoteDetailsPage> {
       },
     );
 
-    if (shouldDelete != true || !context.mounted) return;
+    if (shouldDelete != true || !mounted) return;
+
     try {
       await context.read<TaskCubit>().deleteTask(widget.noteId);
-      if (!context.mounted) return;
+
+      if (!mounted) return;
+
       if (context.canPop()) {
         context.pop();
       } else {
         context.go('/notebook');
       }
     } catch (error) {
-      if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(error.toString().replaceFirst('Exception: ', '')),
-        ),
-      );
+      if (!mounted) return;
+      _showMessage(error.toString().replaceFirst('Exception: ', ''));
     }
-  }
-
-  Future<void> _edit(Task task) async {
-    final updated = await context.push<Task>(
-      '/notebook/note/${task.id}/edit',
-      extra: task,
-    );
-    if (updated == null || !mounted) return;
-    // The save response is the full note, so show it without refetching.
-    setState(() => _details = SynchronousFuture(updated));
   }
 }
 
 class _DetailsError extends StatelessWidget {
+  const _DetailsError({required this.error, required this.onRetry});
+
   final Object? error;
   final VoidCallback onRetry;
-
-  const _DetailsError({required this.error, required this.onRetry});
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+
     final message =
         error?.toString().replaceFirst('Exception: ', '') ??
         'Could not load note details.';
