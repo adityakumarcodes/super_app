@@ -47,11 +47,6 @@ const List<StoreApp> storeApps = [
     about: 'Send money and manage payments.',
   ),
   StoreApp(
-    name: 'Browse',
-    icon: LucideIcons.globe,
-    about: 'Discover websites and explore the web.',
-  ),
-  StoreApp(
     name: 'Maps',
     icon: LucideIcons.map,
     about: 'Explore places and find your way.',
