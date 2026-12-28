@@ -54,8 +54,8 @@ class WidgetbookApp extends StatelessWidget {
       ],
       addons: [
         ViewportAddon([
-          Viewports.none,
           IosViewports.iPhone13,
+          Viewports.none,
           AndroidViewports.samsungGalaxyNote20,
           MacosViewports.macbookPro,
         ]),

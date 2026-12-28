@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:milo/app/routes.dart';
 import 'package:milo/features/auth/cubit/auth_cubit.dart';
@@ -37,7 +38,7 @@ class SettingsPage extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
                 SettingsTile(
-                  icon: Icons.storefront_outlined,
+                  icon: LucideIcons.layoutGrid,
                   title: 'App Store',
                   subtitle: 'Explore new apps',
                   onTap: () => context.push(AppRoutes.settingsStore),
