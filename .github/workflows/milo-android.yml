@@ -51,7 +51,8 @@ jobs:
         env:
           API_BASE_URL: ${{ vars.API_BASE_URL }}
         run: |
-          flutter build apk --split-per-abi\
+          flutter build apk \
+            --split-per-abi \
             --release \
             --no-pub \
             --dart-define=API_BASE_URL="$API_BASE_URL"
@@ -65,11 +66,11 @@ jobs:
             --no-pub \
             --dart-define=API_BASE_URL="$API_BASE_URL"
 
-      - name: Upload Release APK
+      - name: Upload ABI APKs
         uses: actions/upload-artifact@v4
         with:
           name: milo-android-apk
-          path: milo/build/app/outputs/flutter-apk/app-release.apk
+          path: milo/build/app/outputs/flutter-apk/app-*-release.apk
           if-no-files-found: error
           retention-days: 14
 
