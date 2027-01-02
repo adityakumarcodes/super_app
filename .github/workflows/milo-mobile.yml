@@ -1,4 +1,4 @@
-name: Milo Android CI
+name: Milo Mobile CI
 
 on:
   push:
@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
+  build-android:
     name: Build Android
     runs-on: ubuntu-latest
 
@@ -36,7 +36,7 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
-          cache: false
+          cache: true
 
       - name: Get Dependencies
         run: flutter pub get
@@ -79,5 +79,47 @@ jobs:
         with:
           name: milo-android-aab
           path: milo/build/app/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 14
+
+  build-ios:
+    name: Build iOS
+    runs-on: macos-latest
+
+    defaults:
+      run:
+        working-directory: milo
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Get Dependencies
+        run: flutter pub get
+
+      - name: Build unsigned iOS app
+        env:
+          API_BASE_URL: ${{ vars.API_BASE_URL }}
+        run: |
+          flutter build ios \
+            --release \
+            --no-codesign \
+            --no-pub \
+            --dart-define=API_BASE_URL="$API_BASE_URL"
+
+      - name: Package unsigned iOS app
+        run: ditto -c -k --sequesterRsrc --keepParent build/ios/iphoneos/Runner.app build/ios/Runner.app.zip
+
+      - name: Upload unsigned iOS app
+        uses: actions/upload-artifact@v4
+        with:
+          name: milo-ios-unsigned-app
+          path: milo/build/ios/Runner.app.zip
           if-no-files-found: error
           retention-days: 14
