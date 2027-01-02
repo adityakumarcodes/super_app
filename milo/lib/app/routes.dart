@@ -31,6 +31,5 @@ abstract final class AppRoutes {
   static const settingsStore = '/settings/store';
   static String settingsStoreApp(String name) =>
       '/settings/store/${Uri.encodeComponent(name)}';
-  static const settingsAbout = '/settings/about';
   static const settingsLicenses = '/settings/about/licenses';
 }

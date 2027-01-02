@@ -15,13 +15,12 @@ import 'package:milo/features/chat/screens/contacts_screen.dart';
 import 'package:milo/features/chat/screens/conversation_info_screen.dart';
 import 'package:milo/features/home/screens/home_screen.dart';
 import 'package:milo/features/notes/data/task.dart';
-import 'package:milo/features/notes/screens/add_task_screen.dart';
+import 'package:milo/features/notes/screens/new_task_screen.dart';
 import 'package:milo/features/notes/screens/folder_list_screen.dart';
 import 'package:milo/features/notes/screens/note_details_screen.dart';
 import 'package:milo/features/notes/screens/notebook_screen.dart';
 import 'package:milo/features/settings/cubit/navigation_cubit.dart';
 import 'package:milo/features/settings/data/store_apps.dart';
-import 'package:milo/features/settings/screens/about_screen.dart';
 import 'package:milo/features/settings/screens/app_details_screen.dart';
 import 'package:milo/features/settings/screens/appearance_screen.dart';
 import 'package:milo/features/settings/screens/profile_screen.dart';
@@ -141,7 +140,7 @@ GoRouter createAppRouter(AuthCubit authCubit) {
       ),
       GoRoute(
         path: AppRoutes.addTaskPath,
-        builder: (context, state) => AddTaskScreen(
+        builder: (context, state) => NewTaskScreen(
           folderId: int.tryParse(state.uri.queryParameters['folderId'] ?? ''),
         ),
       ),
@@ -158,7 +157,7 @@ GoRouter createAppRouter(AuthCubit authCubit) {
             );
           }
           final task = state.extra;
-          return AddTaskScreen(noteId: id, note: task is Task ? task : null);
+          return NewTaskScreen(noteId: id, note: task is Task ? task : null);
         },
       ),
       GoRoute(
@@ -241,10 +240,6 @@ GoRouter createAppRouter(AuthCubit authCubit) {
             about: app.about,
           );
         },
-      ),
-      GoRoute(
-        path: AppRoutes.settingsAbout,
-        builder: (context, state) => const AboutMiloPage(),
       ),
       GoRoute(
         path: AppRoutes.settingsLicenses,

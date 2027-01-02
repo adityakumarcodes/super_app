@@ -7,12 +7,14 @@ class SettingsTile extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.onTap,
+    this.trailing,
   });
 
   final IconData icon;
   final String title;
   final String subtitle;
   final VoidCallback onTap;
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -25,6 +27,7 @@ class SettingsTile extends StatelessWidget {
       leading: Icon(icon, color: colorScheme.primary),
       title: Text(title),
       subtitle: Text(subtitle, style: theme.textTheme.bodySmall),
+      trailing: trailing,
       onTap: onTap,
     );
   }

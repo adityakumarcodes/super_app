@@ -26,6 +26,8 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>NSContactsUsageDescription</key>
 	<string>Milo needs contacts access so you can choose someone to chat with.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Milo uses Face ID to unlock protected notes.</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>

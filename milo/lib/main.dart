@@ -15,6 +15,7 @@ import 'package:milo/features/chat/cubit/chat_cubit.dart';
 import 'package:milo/features/home/cubit/word_cubit.dart';
 import 'package:milo/features/home/data/word_repository.dart';
 import 'package:milo/features/notes/cubit/task_cubit.dart';
+import 'package:milo/features/notes/cubit/note_lock_cubit.dart';
 import 'package:milo/features/notes/data/task_service.dart';
 import 'package:milo/features/settings/cubit/navigation_cubit.dart';
 import 'package:milo/features/settings/cubit/theme_cubit.dart';
@@ -56,6 +57,9 @@ Future<void> _bootstrapAndRun() async {
               BlocProvider(create: (_) => ChatCubit()),
               BlocProvider(create: (_) => NavigationCubit(preferences)),
               BlocProvider(create: (_) => ThemeCubit(preferences)),
+              BlocProvider(
+                create: (_) => NoteLockCubit(preferences: preferences),
+              ),
               BlocProvider(
                 create: (_) => WordCubit(repository: wordRepository),
               ),

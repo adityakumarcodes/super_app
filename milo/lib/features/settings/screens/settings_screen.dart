@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -5,6 +6,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:milo/app/routes.dart';
 import 'package:milo/features/auth/cubit/auth_cubit.dart';
 import 'package:milo/features/settings/widgets/settings_tile.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+const _projectGitHubUrl = 'https://github.com/adityakumarcodes/super_app';
 
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
@@ -45,10 +49,33 @@ class SettingsPage extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
                 SettingsTile(
-                  icon: Icons.info_outline,
-                  title: 'About',
-                  subtitle: 'App info & credits',
-                  onTap: () => context.push(AppRoutes.settingsAbout),
+                  icon: LucideIcons.link,
+                  title: 'GitHub URL',
+                  subtitle: 'adityakumarcodes/super_app',
+                  onTap: () async {
+                    try {
+                      await launchUrl(
+                        Uri.parse(_projectGitHubUrl),
+                        mode: LaunchMode.externalApplication,
+                      );
+                    } on PlatformException catch (error) {
+                      if (!context.mounted) return;
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            error.message ?? 'Could not open the project page.',
+                          ),
+                        ),
+                      );
+                    }
+                  },
+                ),
+                const SizedBox(height: 16),
+                SettingsTile(
+                  icon: Icons.description_outlined,
+                  title: 'Licenses',
+                  subtitle: 'Open-source software licenses',
+                  onTap: () => context.push(AppRoutes.settingsLicenses),
                 ),
               ],
             ),

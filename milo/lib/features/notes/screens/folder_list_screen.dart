@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:milo/features/notes/widgets/new_folder_dialog.dart';
 import 'package:milo/core/widgets/super_fab.dart';
 import 'package:milo/features/notes/data/task.dart';
+import 'package:milo/features/notes/cubit/note_lock_cubit.dart';
 import 'package:milo/features/notes/cubit/task_cubit.dart';
 
 class FolderList extends StatefulWidget {
@@ -80,6 +81,8 @@ class _FolderListState extends State<FolderList> {
   }
 
   Widget _buildBody(TaskState state, NotesFolder? folder) {
+    final noteLockCubit = context.watch<NoteLockCubit>();
+
     if (state.isLoadingFolders && folder == null) {
       return const Center(child: CircularProgressIndicator.adaptive());
     }
@@ -200,9 +203,13 @@ class _FolderListState extends State<FolderList> {
                         decoration: isStruckThrough
                             ? TextDecoration.lineThrough
                             : null,
+                        decorationThickness: isStruckThrough ? 2 : null,
                       ),
                     ),
                     leading: const Icon(LucideIcons.asterisk),
+                    trailing: noteLockCubit.isLocked(task.id)
+                        ? const Icon(LucideIcons.lockKeyhole)
+                        : null,
                     shape: RoundedRectangleBorder(
                       side: BorderSide(
                         color: Theme.of(context).colorScheme.onSurface,

@@ -6,6 +6,7 @@ import 'package:milo/core/widgets/my_app_bar.dart';
 import 'package:shimmer/shimmer.dart';
 
 import 'package:milo/features/notes/cubit/task_cubit.dart';
+import 'package:milo/features/notes/cubit/note_lock_cubit.dart';
 import 'package:milo/features/notes/data/task.dart';
 import 'package:milo/features/notes/widgets/new_folder_dialog.dart';
 import 'package:milo/core/widgets/icon_tile.dart';
@@ -162,6 +163,7 @@ class _NotebookPageState extends State<NotebookPage> {
 
   Widget _note(Task task) {
     final isStruckThrough = _struckThroughNotes.contains(task.id);
+    final isLocked = context.watch<NoteLockCubit>().isLocked(task.id);
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
@@ -175,11 +177,13 @@ class _NotebookPageState extends State<NotebookPage> {
           ),
         ),
         leading: const Icon(LucideIcons.asterisk),
+        trailing: isLocked ? const Icon(LucideIcons.lock) : null,
         title: ScrollingText(
           text: task.displayTitle,
           style: TextStyle(
             fontSize: 18,
             decoration: isStruckThrough ? TextDecoration.lineThrough : null,
+            decorationThickness: isStruckThrough ? 2 : null,
           ),
         ),
         onTap: () => context.push('/notebook/note/${task.id}', extra: task),

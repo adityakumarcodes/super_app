@@ -48,6 +48,8 @@ dependencies:
   material_3_expressive: ^1.2.3
   material_ui: ^1.13.0
   flutter_contacts: ^2.6.4
+  url_launcher: ^6.3.3
+  local_auth: ^3.0.4
 
 dev_dependencies:
   flutter_test:

@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:milo/features/notes/cubit/note_lock_cubit.dart';
 import 'package:milo/features/notes/cubit/task_cubit.dart';
 import 'package:milo/features/notes/data/task.dart';
 import 'package:milo/features/notes/widgets/note_format_bar.dart';
@@ -26,11 +27,14 @@ class _NoteDetailsPageState extends State<NoteDetailsPage> {
 
   bool _isEditing = false;
   bool _isSaving = false;
+  bool _hasAccess = false;
+  bool _isAuthenticating = false;
+  String? _accessError;
 
   @override
   void initState() {
     super.initState();
-    _details = _fetchDetails();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _checkNoteAccess());
   }
 
   @override
@@ -39,7 +43,10 @@ class _NoteDetailsPageState extends State<NoteDetailsPage> {
 
     if (oldWidget.noteId != widget.noteId) {
       _cancelEditing();
-      _details = _fetchDetails();
+      _hasAccess = false;
+      _isAuthenticating = false;
+      _accessError = null;
+      WidgetsBinding.instance.addPostFrameCallback((_) => _checkNoteAccess());
     }
   }
 
@@ -55,6 +62,36 @@ class _NoteDetailsPageState extends State<NoteDetailsPage> {
       widget.noteId,
       forceRefresh: forceRefresh,
     );
+  }
+
+  Future<void> _checkNoteAccess() async {
+    if (!mounted) return;
+    setState(() {
+      _isAuthenticating = true;
+      _accessError = null;
+    });
+
+    try {
+      final authenticated = await context
+          .read<NoteLockCubit>()
+          .authenticateToOpen(widget.noteId);
+      if (!mounted) return;
+      if (authenticated) _details = _fetchDetails();
+      setState(() {
+        _hasAccess = authenticated;
+        _isAuthenticating = false;
+        _accessError = authenticated
+            ? null
+            : 'Authentication was canceled. Authenticate to view this note.';
+      });
+    } on Exception catch (error, stackTrace) {
+      debugPrint('Note access authentication failed: $error\n$stackTrace');
+      if (!mounted) return;
+      setState(() {
+        _isAuthenticating = false;
+        _accessError = error.toString().replaceFirst('Exception: ', '');
+      });
+    }
   }
 
   void _retry() {
@@ -119,6 +156,8 @@ class _NoteDetailsPageState extends State<NoteDetailsPage> {
 
   @override
   Widget build(BuildContext context) {
+    if (!_hasAccess) return _lockedNotePage();
+
     return FutureBuilder<Task>(
       future: _details,
       builder: (context, snapshot) {
@@ -147,6 +186,41 @@ class _NoteDetailsPageState extends State<NoteDetailsPage> {
     );
   }
 
+  Widget _lockedNotePage() {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Locked note')),
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(LucideIcons.lockKeyhole, size: 40),
+              const SizedBox(height: 16),
+              Text(
+                _isAuthenticating
+                    ? 'Authenticate to open this note.'
+                    : _accessError ?? 'This note is locked.',
+                textAlign: TextAlign.center,
+              ),
+              if (_isAuthenticating) ...[
+                const SizedBox(height: 16),
+                const CircularProgressIndicator.adaptive(),
+              ] else ...[
+                const SizedBox(height: 16),
+                FilledButton.icon(
+                  onPressed: _checkNoteAccess,
+                  icon: const Icon(LucideIcons.fingerprint),
+                  label: const Text('Unlock note'),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildPage(
     BuildContext context,
     Task task, {
@@ -155,6 +229,7 @@ class _NoteDetailsPageState extends State<NoteDetailsPage> {
   }) {
     final theme = Theme.of(context);
     final canEditBody = task.content != null;
+    final isLocked = context.watch<NoteLockCubit>().isLocked(task.id);
 
     return Scaffold(
       body: CustomScrollView(
@@ -221,9 +296,11 @@ class _NoteDetailsPageState extends State<NoteDetailsPage> {
                           child: const Text('Add to favourites'),
                         ),
                         MenuItemButton(
-                          leadingIcon: const Icon(LucideIcons.lock),
-                          onPressed: () {},
-                          child: const Text('Lock'),
+                          leadingIcon: Icon(
+                            isLocked ? LucideIcons.lockOpen : LucideIcons.lock,
+                          ),
+                          onPressed: () => _toggleLock(task.id, isLocked),
+                          child: Text(isLocked ? 'Unlock' : 'Lock'),
                         ),
                         MenuItemButton(
                           leadingIcon: const Icon(LucideIcons.share2),
@@ -324,6 +401,29 @@ class _NoteDetailsPageState extends State<NoteDetailsPage> {
     );
   }
 
+  Future<void> _toggleLock(int noteId, bool isLocked) async {
+    final noteLockCubit = context.read<NoteLockCubit>();
+    try {
+      if (isLocked) {
+        final unlocked = await noteLockCubit.unlockNote(noteId);
+        if (!mounted) return;
+        _showMessage(
+          unlocked
+              ? 'Note unlocked.'
+              : 'Authentication was canceled. The note remains locked.',
+        );
+      } else {
+        await noteLockCubit.lockNote(noteId);
+        if (!mounted) return;
+        _showMessage('Note locked.');
+      }
+    } on Exception catch (error, stackTrace) {
+      debugPrint('Note lock action failed: $error\n$stackTrace');
+      if (!mounted) return;
+      _showMessage(error.toString().replaceFirst('Exception: ', ''));
+    }
+  }
+
   Future<void> _confirmDelete() async {
     final theme = Theme.of(context);
 
@@ -354,9 +454,11 @@ class _NoteDetailsPageState extends State<NoteDetailsPage> {
     if (!mounted || shouldDelete != true) return;
 
     final taskCubit = context.read<TaskCubit>();
+    final noteLockCubit = context.read<NoteLockCubit>();
 
     try {
       await taskCubit.deleteTask(widget.noteId);
+      await noteLockCubit.removeLock(widget.noteId);
 
       if (!mounted) return;
 

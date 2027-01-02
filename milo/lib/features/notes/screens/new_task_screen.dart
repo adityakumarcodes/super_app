@@ -4,11 +4,12 @@ import 'package:go_router/go_router.dart';
 import 'package:milo/core/widgets/my_app_bar.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:milo/features/notes/widgets/note_format_bar.dart';
+import 'package:milo/features/notes/cubit/note_lock_cubit.dart';
 import 'package:milo/features/notes/cubit/task_cubit.dart';
 import 'package:milo/features/notes/data/task.dart';
 
-class AddTaskScreen extends StatefulWidget {
-  const AddTaskScreen({super.key, this.note, this.noteId, this.folderId});
+class NewTaskScreen extends StatefulWidget {
+  const NewTaskScreen({super.key, this.note, this.noteId, this.folderId});
 
   /// The note to edit, or null to create a new one (unless [noteId] is set).
   final Task? note;
@@ -16,10 +17,10 @@ class AddTaskScreen extends StatefulWidget {
   final int? folderId;
 
   @override
-  State<AddTaskScreen> createState() => _AddTaskScreenState();
+  State<NewTaskScreen> createState() => _NewTaskScreenState();
 }
 
-class _AddTaskScreenState extends State<AddTaskScreen> {
+class _NewTaskScreenState extends State<NewTaskScreen> {
   late final TextEditingController _task = TextEditingController(
     text: widget.note?.title,
   );
@@ -39,6 +40,11 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
     super.initState();
     final initialNote = widget.note;
     if (initialNote != null) {
+      if (context.read<NoteLockCubit>().isLocked(initialNote.id)) {
+        _isLoadingNote = true;
+        WidgetsBinding.instance.addPostFrameCallback((_) => _loadNote());
+        return;
+      }
       _initialBody = initialNote.content;
       _description.text = _initialBody ?? '';
     } else if (widget.noteId == null) {
@@ -55,14 +61,22 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
   }
 
   Future<void> _loadNote() async {
-    final noteId = widget.noteId;
+    final noteId = widget.noteId ?? widget.note?.id;
     if (noteId == null) return;
     setState(() {
       _isLoadingNote = true;
       _loadError = null;
     });
+    final noteLockCubit = context.read<NoteLockCubit>();
+    final taskCubit = context.read<TaskCubit>();
     try {
-      final fetched = await context.read<TaskCubit>().fetchTask(noteId);
+      if (noteLockCubit.isLocked(noteId) &&
+          !await noteLockCubit.authenticateToOpen(noteId)) {
+        throw Exception(
+          'Authentication was canceled. The note remains locked.',
+        );
+      }
+      final fetched = await taskCubit.fetchTask(noteId);
       if (!mounted) return;
       setState(() {
         _loadedNote = fetched;
@@ -72,7 +86,10 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
         _isLoadingNote = false;
       });
       _taskFocus.requestFocus();
-    } catch (error) {
+    } catch (error, stackTrace) {
+      debugPrint(
+        'Could not authenticate or load note for editing: $error\n$stackTrace',
+      );
       if (!mounted) return;
       setState(() {
         _isLoadingNote = false;

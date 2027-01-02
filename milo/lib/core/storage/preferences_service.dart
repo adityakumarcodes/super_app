@@ -12,6 +12,7 @@ class PreferencesService {
   static const _navigationView = 'navigation.view';
   static const _tabOrder = 'navigation.tabOrder';
   static const _hiddenTabs = 'navigation.hiddenTabs';
+  static const _lockedNoteIds = 'notes.lockedIds';
 
   static Future<PreferencesService> load() async =>
       PreferencesService(await SharedPreferences.getInstance());
@@ -29,6 +30,11 @@ class PreferencesService {
   List<String> get hiddenNavigationTabs =>
       _prefs.getStringList(_hiddenTabs) ?? [];
 
+  Set<int> get lockedNoteIds => (_prefs.getStringList(_lockedNoteIds) ?? [])
+      .map(int.tryParse)
+      .whereType<int>()
+      .toSet();
+
   // Setters
   Future<bool> setAccentColor(Color color) =>
       _prefs.setInt(_accentColor, color.toARGB32());
@@ -43,4 +49,12 @@ class PreferencesService {
 
   Future<bool> setHiddenNavigationTabs(List<String> tabs) =>
       _prefs.setStringList(_hiddenTabs, tabs);
+
+  Future<bool> setLockedNoteIds(Iterable<int> noteIds) {
+    final values = noteIds.toList()..sort();
+    return _prefs.setStringList(
+      _lockedNoteIds,
+      values.map((id) => id.toString()).toList(growable: false),
+    );
+  }
 }
