@@ -6,7 +6,7 @@ import 'package:milo/core/storage/preferences_service.dart';
 import 'package:milo/features/home/screens/home_screen.dart';
 import 'package:milo/features/settings/cubit/navigation_cubit.dart';
 import 'package:milo/core/widgets/my_app_bar.dart';
-import 'package:milo/widgetbook/sample_data.dart';
+import 'package:milo_widgetbook/sample_data.dart';
 import 'package:widgetbook/widgetbook.dart';
 
 WidgetbookCategory buildNavigationCategory(PreferencesService preferences) {

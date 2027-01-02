@@ -8,7 +8,9 @@ import 'package:milo/features/chat/cubit/chat_cubit.dart';
 import 'package:milo/features/chat/data/chat_models.dart';
 
 class ContactPickerPage extends StatefulWidget {
-  const ContactPickerPage({super.key});
+  const ContactPickerPage({super.key, this.previewContacts});
+
+  final List<Contact>? previewContacts;
 
   @override
   State<ContactPickerPage> createState() => _ContactPickerPageState();
@@ -28,7 +30,14 @@ class _ContactPickerPageState extends State<ContactPickerPage>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _searchController.addListener(_onSearchChanged);
-    _loadContacts();
+    final previewContacts = widget.previewContacts;
+    if (previewContacts == null) {
+      _loadContacts();
+    } else {
+      _contacts = List.of(previewContacts);
+      _permissionStatus = PermissionStatus.granted;
+      _isLoading = false;
+    }
   }
 
   @override

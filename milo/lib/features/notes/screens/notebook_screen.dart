@@ -21,6 +21,7 @@ class NotebookPage extends StatefulWidget {
 
 class _NotebookPageState extends State<NotebookPage> {
   TaskCubit get cubit => context.read<TaskCubit>();
+  final Set<int> _struckThroughNotes = {};
 
   @override
   void initState() {
@@ -160,6 +161,8 @@ class _NotebookPageState extends State<NotebookPage> {
   }
 
   Widget _note(Task task) {
+    final isStruckThrough = _struckThroughNotes.contains(task.id);
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
       child: ListTile(
@@ -174,9 +177,19 @@ class _NotebookPageState extends State<NotebookPage> {
         leading: const Icon(LucideIcons.asterisk),
         title: ScrollingText(
           text: task.displayTitle,
-          style: const TextStyle(fontSize: 18),
+          style: TextStyle(
+            fontSize: 18,
+            decoration: isStruckThrough ? TextDecoration.lineThrough : null,
+          ),
         ),
         onTap: () => context.push('/notebook/note/${task.id}', extra: task),
+        onLongPress: () {
+          setState(() {
+            if (!_struckThroughNotes.add(task.id)) {
+              _struckThroughNotes.remove(task.id);
+            }
+          });
+        },
       ),
     );
   }

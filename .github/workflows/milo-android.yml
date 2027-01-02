@@ -51,7 +51,7 @@ jobs:
         env:
           API_BASE_URL: ${{ vars.API_BASE_URL }}
         run: |
-          flutter build apk \
+          flutter build apk --split-per-abi\
             --release \
             --no-pub \
             --dart-define=API_BASE_URL="$API_BASE_URL"

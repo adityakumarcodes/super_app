@@ -24,13 +24,18 @@ import 'package:milo/features/notes/widgets/uibuilder.dart';
 import 'package:milo/features/settings/widgets/logo_shape.dart';
 import 'package:milo/features/settings/widgets/settings_tile.dart';
 import 'package:milo/features/shop/screens/shop_screen.dart';
-import 'package:milo/widgetbook/sample_data.dart';
+import 'package:milo/core/storage/preferences_service.dart';
+import 'package:milo_widgetbook/categories/screens_folder.dart';
+import 'package:milo_widgetbook/sample_data.dart';
 import 'package:widgetbook/widgetbook.dart';
 
-WidgetbookFolder buildFeaturesFolder() {
+WidgetbookFolder buildFeaturesFolder({
+  required PreferencesService preferences,
+}) {
   return WidgetbookFolder(
     name: 'Features',
     children: [
+      buildScreensFolder(preferences),
       _buildAuthFeature(),
       _buildHomeFeature(),
       _buildChatFeature(),
@@ -677,7 +682,7 @@ WidgetbookFolder _buildNotesFeature() {
                     constraints: const BoxConstraints(maxWidth: 460),
                     child: const UnsupportedBlockWidget(
                       type: 'code',
-                      data: {'code': 'flutter run -t lib/widgetbook.dart'},
+                      data: {'code': 'flutter run -d chrome'},
                     ),
                   ),
                 ),

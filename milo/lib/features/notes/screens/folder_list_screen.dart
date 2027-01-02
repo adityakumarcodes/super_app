@@ -17,6 +17,8 @@ class FolderList extends StatefulWidget {
 }
 
 class _FolderListState extends State<FolderList> {
+  final Set<int> _struckThroughNotes = {};
+
   @override
   void initState() {
     super.initState();
@@ -181,6 +183,8 @@ class _FolderListState extends State<FolderList> {
             SliverList(
               delegate: SliverChildBuilderDelegate((context, index) {
                 final task = tasks[index];
+                final isStruckThrough = _struckThroughNotes.contains(task.id);
+
                 return Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 12,
@@ -191,7 +195,12 @@ class _FolderListState extends State<FolderList> {
                       task.displayTitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 18),
+                      style: TextStyle(
+                        fontSize: 18,
+                        decoration: isStruckThrough
+                            ? TextDecoration.lineThrough
+                            : null,
+                      ),
                     ),
                     leading: const Icon(LucideIcons.asterisk),
                     shape: RoundedRectangleBorder(
@@ -207,6 +216,13 @@ class _FolderListState extends State<FolderList> {
                     ),
                     onTap: () =>
                         context.push('/notebook/note/${task.id}', extra: task),
+                    onLongPress: () {
+                      setState(() {
+                        if (!_struckThroughNotes.add(task.id)) {
+                          _struckThroughNotes.remove(task.id);
+                        }
+                      });
+                    },
                   ),
                 );
               }, childCount: tasks.length),

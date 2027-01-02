@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:milo/core/widgets/icon_tile.dart';
-import 'package:milo/widgetbook/sample_data.dart';
+import 'package:milo_widgetbook/sample_data.dart';
 import 'package:widgetbook/widgetbook.dart';
 
 WidgetbookCategory buildCardsCategory() {

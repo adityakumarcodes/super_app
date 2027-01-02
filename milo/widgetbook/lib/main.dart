@@ -1,18 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:milo/core/storage/preferences_service.dart';
 import 'package:milo/core/theme/app_theme.dart';
-import 'package:milo/widgetbook/categories/buttons_category.dart';
-import 'package:milo/widgetbook/categories/cards_category.dart';
-import 'package:milo/widgetbook/categories/features_folder.dart';
-import 'package:milo/widgetbook/categories/foundations_folder.dart';
-import 'package:milo/widgetbook/categories/layouts_category.dart';
-import 'package:milo/widgetbook/categories/navigation_category.dart';
+import 'package:milo_widgetbook/categories/buttons_category.dart';
+import 'package:milo_widgetbook/categories/cards_category.dart';
+import 'package:milo_widgetbook/categories/features_folder.dart';
+import 'package:milo_widgetbook/categories/foundations_folder.dart';
+import 'package:milo_widgetbook/categories/layouts_category.dart';
+import 'package:milo_widgetbook/categories/navigation_category.dart';
 import 'package:widgetbook/widgetbook.dart';
 
 /// Dedicated entry point for Milo's Widgetbook component catalog.
 ///
-/// Launch separately from `lib/main.dart` via:
-/// `flutter run -t lib/widgetbook.dart`
+/// Run from this package with `flutter run -d chrome`.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final preferences = await PreferencesService.load();
@@ -50,7 +49,7 @@ class WidgetbookApp extends StatelessWidget {
             ),
           ],
         ),
-        buildFeaturesFolder(),
+        buildFeaturesFolder(preferences: preferences),
       ],
       addons: [
         ViewportAddon([
