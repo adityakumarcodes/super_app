@@ -271,7 +271,7 @@ class _NoteDetailsPageState extends State<NoteDetailsPage> {
                   if (canEditBody)
                     TextField(
                       controller: _contentController,
-                      maxLines: 1,
+                      maxLines: null,
                       keyboardType: TextInputType.multiline,
                       textCapitalization: TextCapitalization.sentences,
                       style: theme.textTheme.bodyLarge,
