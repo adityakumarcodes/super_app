@@ -74,6 +74,7 @@ class _NotesTestService extends TaskService {
   Future<List<Task>> fetchTasks() async => [note];
 
   @override
-  Future<List<NotesFolder>> fetchFolders() async =>
-      const [NotesFolder(id: 1, name: 'Planning')];
+  Future<List<NotesFolder>> fetchFolders() async => const [
+    NotesFolder(id: 1, name: 'Planning'),
+  ];
 }
